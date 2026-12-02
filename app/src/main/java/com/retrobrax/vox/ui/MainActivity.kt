@@ -14,6 +14,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -33,6 +34,8 @@ import com.retrobrax.vox.service.AssistantState
 import com.retrobrax.vox.service.AssistantState.Phase
 import com.retrobrax.vox.service.AssistantState.Problem
 import com.retrobrax.vox.service.VoiceService
+import kotlin.math.log10
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** Settings and status. Talking happens through the service, with or without this screen. */
@@ -62,6 +65,11 @@ class MainActivity : AppCompatActivity() {
         val startOnBoot = findViewById<CheckBox>(R.id.startOnBoot)
         val speakReplies = findViewById<CheckBox>(R.id.speakReplies)
         val backgroundPermission = findViewById<Button>(R.id.backgroundPermission)
+        val micLevel = findViewById<ProgressBar>(R.id.micLevel)
+        val micLevelText = findViewById<TextView>(R.id.micLevelText)
+        val micSource = findViewById<RadioGroup>(R.id.micSource)
+        val autoGain = findViewById<CheckBox>(R.id.autoGain)
+        val captureAudio = findViewById<CheckBox>(R.id.captureAudio)
         languageGroup = findViewById(R.id.language)
 
         // One button per language pack, so a new language needs no layout change.
@@ -76,6 +84,15 @@ class MainActivity : AppCompatActivity() {
         work.setText(settings.workAddress)
         startOnBoot.isChecked = settings.startOnBoot
         speakReplies.isChecked = settings.speakReplies
+        micSource.check(
+            when (settings.micSource) {
+                Settings.MIC_DEFAULT -> R.id.micSourceDefault
+                Settings.MIC_CALL -> R.id.micSourceCall
+                else -> R.id.micSourceRecognition
+            },
+        )
+        autoGain.isChecked = settings.autoGain
+        captureAudio.isChecked = settings.captureAudio
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
 
         findViewById<Button>(R.id.talkNow).setOnClickListener { VoiceService.start(this, VoiceService.ACTION_LISTEN_NOW) }
@@ -96,6 +113,13 @@ class MainActivity : AppCompatActivity() {
             settings.workAddress = work.text.toString()
             settings.startOnBoot = startOnBoot.isChecked
             settings.speakReplies = speakReplies.isChecked
+            settings.micSource = when (micSource.checkedRadioButtonId) {
+                R.id.micSourceDefault -> Settings.MIC_DEFAULT
+                R.id.micSourceCall -> Settings.MIC_CALL
+                else -> Settings.MIC_VOICE_RECOGNITION
+            }
+            settings.autoGain = autoGain.isChecked
+            settings.captureAudio = captureAudio.isChecked
             VoiceService.start(this, VoiceService.ACTION_RESTART)
             Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
         }
@@ -107,6 +131,9 @@ class MainActivity : AppCompatActivity() {
                     lastHeard.text = if (s.lastHeard.isEmpty()) "" else getString(R.string.last_heard, s.lastHeard, s.lastCommand)
                     val running = s.phase != Phase.STOPPED && s.phase != Phase.ERROR
                     startStop.setText(if (running) R.string.stop else R.string.start)
+                    val db = if (running) s.micPeakDb else MIN_DB
+                    micLevel.progress = (db - MIN_DB).roundToInt().coerceIn(0, -MIN_DB.toInt())
+                    micLevelText.text = getString(R.string.mic_level, db.roundToInt(), (20 * log10(s.micGain)).roundToInt())
                 }
             }
         }
@@ -174,5 +201,8 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val TAG = "MainActivity"
+
+        /** The level bar's left end, in dBFS (the bar spans MIN_DB..0). */
+        const val MIN_DB = -60f
     }
 }

@@ -10,6 +10,8 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings as AndroidSettings
 import android.util.Log
@@ -38,6 +40,10 @@ class ActionExecutor(
     private val phrases = language.phrases
     private val audio = context.getSystemService(AudioManager::class.java)
     private val pm = context.packageManager
+    private val main = Handler(Looper.getMainLooper())
+
+    /** The QF firmware's MCU volume (docs/FINDINGS.md); null on other units. */
+    private val mcu by lazy { QfHeadUnit.mcuVolume(context) }
 
     override fun execute(command: Command): String? = try {
         when (command) {
@@ -56,6 +62,7 @@ class ActionExecutor(
             is Command.VolumeSet -> setVolume(command.percent)
 
             is Command.OpenApp -> openApp(command.name)
+            is Command.Radio -> radio(command.tenthsMhz)
             is Command.Call -> if (callHandler.call(command.contact)) null else phrases.callsNotReady()
 
             Command.Cancel -> phrases.cancelled()
@@ -110,38 +117,131 @@ class ActionExecutor(
     }
 
     // --- Volume -------------------------------------------------------------
-    // Some head units route volume through the vendor MCU instead of STREAM_MUSIC.
-    // If these don't move the unit's volume, discovery will tell us its broadcast.
+    // QF units keep the real volume in the MCU and lock Android's volume calls for
+    // apps (docs/FINDINGS.md): there we move the MCU's volume. Elsewhere, Android's
+    // music volume; when its index doesn't move we say so (silence looked like
+    // "understood but did nothing") and log what Android reports.
 
     private fun adjustVolume(direction: Int): String? {
+        mcu?.let { mcu -> mcuCall { adjustMcu(mcu, direction) }?.let { return it.text } }
+        val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val wasMuted = audio.isStreamMute(AudioManager.STREAM_MUSIC)
         repeat(if (direction == AudioManager.ADJUST_MUTE) 1 else VOLUME_STEPS) {
             audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)
         }
-        return null
+        val after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val moved = if (direction == AudioManager.ADJUST_MUTE) wasMuted || audio.isStreamMute(AudioManager.STREAM_MUSIC) else after != before
+        if (moved) return null
+        logVolume("adjust $direction", before, after)
+        return phrases.volumeUnchanged()
     }
 
     private fun setVolume(percent: Int): String {
+        mcu?.let { mcu -> mcuCall { setMcu(mcu, percent) }?.let { return it.text ?: phrases.volume(percent) } }
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
         val index = (max * percent.coerceIn(0, 100) / 100.0).roundToInt()
+        val before = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, index, AudioManager.FLAG_SHOW_UI)
-        return phrases.volume(percent)
+        val after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (after == index) return phrases.volume(percent)
+        logVolume("set $index", before, after)
+        return phrases.volumeUnchanged()
+    }
+
+    /** What to say after an MCU call ([text] null = nothing). */
+    private class Reply(val text: String?)
+
+    /** Runs an MCU volume call; null when it failed, so the caller falls back to Android's volume. */
+    private fun mcuCall(block: () -> String?): Reply? = try {
+        Reply(block())
+    } catch (e: ReflectiveOperationException) {
+        Log.w(TAG, "MCU volume call failed; using Android's", e)
+        null
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "MCU volume call failed; using Android's", e)
+        null
+    }
+
+    private fun adjustMcu(mcu: McuVolume, direction: Int): String? {
+        if (direction == AudioManager.ADJUST_MUTE) {
+            mcu.mute(true)
+            return null
+        }
+        if (direction == AudioManager.ADJUST_RAISE && mcu.isMuted()) mcu.mute(false)
+        val before = mcu.get()
+        val target = (before + direction * MCU_STEPS).coerceIn(0, McuVolume.MAX)
+        mcu.set(target)
+        val after = mcu.get()
+        if (after == target) return null
+        Log.i(TAG, "MCU volume $before → $target did not take: reads $after")
+        return phrases.volumeUnchanged()
+    }
+
+    private fun setMcu(mcu: McuVolume, percent: Int): String {
+        val target = (McuVolume.MAX * percent.coerceIn(0, 100) / 100.0).roundToInt()
+        if (target > 0 && mcu.isMuted()) mcu.mute(false)
+        mcu.set(target)
+        val after = mcu.get()
+        if (after == target) return phrases.volume(percent)
+        Log.i(TAG, "MCU volume $target did not take: reads $after")
+        return phrases.volumeUnchanged()
+    }
+
+    private fun logVolume(what: String, before: Int, after: Int) {
+        Log.i(
+            TAG,
+            "Volume $what did not take: STREAM_MUSIC $before → $after of ${audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)}, " +
+                "fixed=${audio.isVolumeFixed}, mode=${audio.mode}",
+        )
     }
 
     // --- Apps ---------------------------------------------------------------
 
     private fun openApp(name: String): String {
+        val candidates = launcherApps()
+        val match = AppMatcher.best(name, candidates, language.appAliases)
+        if (match == null) {
+            // Which labels the unit has, so the next alias is a fact, not a guess.
+            Log.i(TAG, "No app for \"$name\". Launcher apps: ${candidates.joinToString { it.label }}")
+            return phrases.appNotFound(name)
+        }
+        return launch(match) ?: phrases.opening(match.loadLabel(pm).toString())
+    }
+
+    /**
+     * Opens the radio app, and tunes it when we know how: the QF radio takes a broadcast
+     * while its screen exists (docs/FINDINGS.md). Other radio apps open and we say we
+     * can't tune them.
+     */
+    private fun radio(tenthsMhz: Int?): String {
+        val candidates = launcherApps()
+        val match = RADIO_NAMES.firstNotNullOfOrNull { AppMatcher.best(it, candidates, emptyMap()) }
+        if (match == null) {
+            Log.i(TAG, "No radio app. Launcher apps: ${candidates.joinToString { it.label }}")
+            return phrases.noRadioApp()
+        }
+        val blocked = launch(match)
+        if (tenthsMhz == null) return blocked ?: phrases.opening(match.loadLabel(pm).toString())
+        if (match.activityInfo.packageName != QfHeadUnit.RADIO_PACKAGE) return blocked ?: phrases.radioCannotTune(tenthsMhz)
+        val tune = QfHeadUnit.tuneIntent(tenthsMhz)
+        context.sendBroadcast(tune) // the radio screen is already there
+        main.postDelayed({ context.sendBroadcast(tune) }, RADIO_TUNE_DELAY_MS) // it registers when it opens
+        return blocked ?: phrases.tuningRadio(tenthsMhz)
+    }
+
+    private fun launcherApps(): List<AppMatcher.Candidate<ResolveInfo>> {
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val candidates = pm.queryIntentActivities(launcher, 0)
+        return pm.queryIntentActivities(launcher, 0)
             .filter { it.activityInfo.packageName != context.packageName }
             .map { AppMatcher.Candidate(it.loadLabel(pm).toString(), it) }
-        val match: ResolveInfo = AppMatcher.best(name, candidates, language.appAliases)
-            ?: return phrases.appNotFound(name)
-        // The matched activity itself: vendor packages often hold several launcher
-        // entries (radio, Bluetooth, camera), and the package's default may be another.
+    }
+
+    /** Starts the matched activity itself: vendor packages often hold several launcher entries (radio, Bluetooth, camera). */
+    private fun launch(match: ResolveInfo): String? {
         val intent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .setComponent(ComponentName(match.activityInfo.packageName, match.activityInfo.name))
-        return start(intent) ?: phrases.opening(match.loadLabel(pm).toString())
+        return start(intent)
     }
 
     // --- Helpers ------------------------------------------------------------
@@ -171,5 +271,8 @@ class ActionExecutor(
         const val MAPS = "com.google.android.apps.maps"
         const val SPOTIFY = "com.spotify.music"
         const val VOLUME_STEPS = 2
+        const val MCU_STEPS = 3
+        const val RADIO_TUNE_DELAY_MS = 1500L
+        val RADIO_NAMES = listOf("radio", "fm", "tuner")
     }
 }

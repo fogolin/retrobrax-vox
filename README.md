@@ -1,7 +1,7 @@
 # Retrobrax Vox
 
 Offline voice assistant for Android head units. Say **"Hey Vox"** (em
-português: **"Ei Vox"**) and drive: navigation, music, volume and apps, in
+português: **"Oi Vox"** ou **"Ok Vox"**) and drive: navigation, music, volume and apps, in
 Brazilian Portuguese and English. No account, no activation code, no internet
 needed. An open alternative to paid closed assistants like Toppal Voice, built
 on a UIS7862 unit.
@@ -27,10 +27,11 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | aumenta o volume · abaixa o som · mudo | volume up · turn it down · mute | Music volume |
 | volume cinquenta · volume no máximo | set volume to thirty | Volume in % |
 | abre o Waze · abre a câmera | open Spotify | Opens the app, tolerating mishearing |
+| liga o rádio · rádio 89.1 | turn on the radio · radio 89.1 | Opens the radio app; tunes the QF unit's radio (to confirm on the unit), other radios open untuned |
 | liga pra mãe | call mom | **Not yet**: waits for head-unit discovery |
 | cancela | never mind | Stops listening |
 
-"Por favor" / "please" and the wake phrase in the same breath ("ei vox,
+"Por favor" / "please" and the wake phrase in the same breath ("oi vox,
 pausa") are fine.
 
 ## Install

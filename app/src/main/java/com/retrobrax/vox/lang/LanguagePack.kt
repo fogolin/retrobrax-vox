@@ -50,6 +50,16 @@ interface Phrases {
     fun appNotFound(name: String): String
     fun opening(name: String): String
     fun needsBackgroundPermission(): String
+    fun noRadioApp(): String
+
+    /** The radio app opened, but we can't tune it yet; [tenthsMhz] 891 = 89.1. */
+    fun radioCannotTune(tenthsMhz: Int): String
+
+    /** The radio is opening and being tuned to [tenthsMhz] (891 = 89.1). */
+    fun tuningRadio(tenthsMhz: Int): String
+
+    /** We asked Android to change the volume and nothing moved (the unit may own the volume). */
+    fun volumeUnchanged(): String
 }
 
 object Languages {

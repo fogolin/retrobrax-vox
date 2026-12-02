@@ -7,13 +7,16 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.MediaRecorder
 import android.media.ToneGenerator
 import android.os.Build
 import android.util.Log
@@ -22,15 +25,18 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import com.retrobrax.vox.BuildConfig
 import com.retrobrax.vox.R
 import com.retrobrax.vox.Settings
 import com.retrobrax.vox.actions.ActionExecutor
+import com.retrobrax.vox.actions.QfHeadUnit
 import com.retrobrax.vox.lang.LanguagePack
 import com.retrobrax.vox.nlu.Assistant
 import com.retrobrax.vox.nlu.CommandParser
 import com.retrobrax.vox.nlu.WakeWord
 import com.retrobrax.vox.service.AssistantState.Phase
 import com.retrobrax.vox.service.AssistantState.Problem
+import com.retrobrax.vox.stt.CaptureStore
 import com.retrobrax.vox.stt.ModelStore
 import com.retrobrax.vox.stt.VoiceEngine
 import com.retrobrax.vox.stt.VoiceEngine.Mode
@@ -40,6 +46,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import org.vosk.Model
 
 /**
@@ -57,12 +64,31 @@ class VoiceService : LifecycleService(), VoiceEngine.Listener {
     private var loading: Job? = null
     private var listenWhenReady = false
     private var focus: AudioFocusRequest? = null
+    private var captures: CaptureStore? = null
     private val beep by lazy { runCatching { ToneGenerator(AudioManager.STREAM_NOTIFICATION, BEEP_VOLUME) }.getOrNull() }
+
+    /**
+     * QF units carry Bluetooth calls on an external module: Android's audio mode stays
+     * normal, and the vendor's Bluetooth app announces the call instead (docs/FINDINGS.md).
+     */
+    private var vendorCall = false
+    private val callReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            vendorCall = intent.action == QfHeadUnit.CALL_START
+            Log.i(TAG, "Vendor Bluetooth call ${if (vendorCall) "started" else "ended"}")
+            engine?.setExternalCall(vendorCall)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
         settings = Settings(this)
         createChannel()
+        val calls = IntentFilter().apply {
+            addAction(QfHeadUnit.CALL_START)
+            addAction(QfHeadUnit.CALL_END)
+        }
+        ContextCompat.registerReceiver(this, callReceiver, calls, ContextCompat.RECEIVER_EXPORTED)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -90,6 +116,7 @@ class VoiceService : LifecycleService(), VoiceEngine.Listener {
     }
 
     override fun onDestroy() {
+        unregisterReceiver(callReceiver)
         shutdown()
         beep?.release()
         super.onDestroy()
@@ -102,6 +129,9 @@ class VoiceService : LifecycleService(), VoiceEngine.Listener {
         if (engine != null || loading?.isActive == true) return
         val pack = settings.language
         language = pack
+        val store = CaptureStore(File(getExternalFilesDir(null) ?: filesDir, CAPTURE_DIR))
+        captures = if (settings.captureAudio) store else null
+        if (!settings.captureAudio) lifecycleScope.launch(Dispatchers.IO) { store.clear() } // turning it off deletes them
         publish(Phase.LOADING)
         loading = lifecycleScope.launch {
             try {
@@ -111,8 +141,11 @@ class VoiceService : LifecycleService(), VoiceEngine.Listener {
                     AssistantState.update { it.copy(voiceMissing = !ok) }
                 }
                 assistant = Assistant(CommandParser(listOf(pack)), ActionExecutor(this@VoiceService, settings, pack), pack.id)
-                engine = VoiceEngine(this@VoiceService, loaded, WakeWord(pack.wakePhrases), this@VoiceService)
-                    .also { it.start(restingMode()) }
+                engine = VoiceEngine(this@VoiceService, loaded, WakeWord(pack.wakePhrases), engineConfig(), this@VoiceService)
+                    .also {
+                        it.setExternalCall(vendorCall)
+                        it.start(restingMode())
+                    }
                 publish(restingPhase())
                 if (listenWhenReady) listenNow()
             } catch (e: ModelStore.ModelMissingException) {
@@ -136,6 +169,7 @@ class VoiceService : LifecycleService(), VoiceEngine.Listener {
         speaker?.shutdown()
         speaker = null
         assistant = null
+        captures = null
         releaseFocus()
         publish(Phase.STOPPED)
     }
@@ -145,6 +179,16 @@ class VoiceService : LifecycleService(), VoiceEngine.Listener {
         AssistantState.update { it.copy(phase = Phase.ERROR, problem = problem) }
         updateNotification()
     }
+
+    private fun engineConfig() = VoiceEngine.Config(
+        audioSource = when (settings.micSource) {
+            Settings.MIC_DEFAULT -> MediaRecorder.AudioSource.MIC
+            Settings.MIC_CALL -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
+            else -> MediaRecorder.AudioSource.VOICE_RECOGNITION
+        },
+        autoGain = settings.autoGain,
+        keepAudio = settings.captureAudio,
+    )
 
     private fun restingMode() = if (settings.wakeWordEnabled) Mode.WAKE else Mode.IDLE
     private fun restingPhase() = if (settings.wakeWordEnabled) Phase.WAITING_FOR_WAKE_WORD else Phase.IDLE
@@ -171,19 +215,49 @@ class VoiceService : LifecycleService(), VoiceEngine.Listener {
         AssistantState.update { it.copy(lastHeard = text) }
     }
 
-    override fun onCommand(text: String) {
+    override fun onCommand(hypotheses: List<String>, audio: VoiceEngine.Recording?) {
         val assistant = assistant ?: return
-        if (text.isBlank()) {
+        if (hypotheses.isEmpty()) {
+            Log.i(TAG, "Heard nothing")
+            capture(audio, hypotheses, null)
             endTurn()
             return
         }
         lifecycleScope.launch {
-            val turn = assistant.handle(text)
-            Log.i(TAG, "Heard \"${turn.heard}\" → ${turn.command}")
+            val turn = assistant.handle(hypotheses)
+            Log.i(TAG, "Heard ${hypotheses.joinToString(" | ") { "\"$it\"" }} → \"${turn.heard}\" → ${turn.command}")
             AssistantState.update { it.copy(lastHeard = turn.heard, lastCommand = turn.command.toString()) }
+            capture(audio, hypotheses, turn)
             val reply = turn.reply
             val speaker = speaker
             if (reply != null && settings.speakReplies && speaker != null) speaker.speak(reply) { endTurn() } else endTurn()
+        }
+    }
+
+    override fun onLevel(peakDb: Float, gain: Float) {
+        AssistantState.update { it.copy(micPeakDb = peakDb, micGain = gain) }
+    }
+
+    /** Diagnostic recording, when the driver turned it on (docs/operations/TESTING.md, "Listening bench"). */
+    private fun capture(audio: VoiceEngine.Recording?, hypotheses: List<String>, turn: Assistant.Turn?) {
+        val store = captures ?: return
+        audio ?: return
+        val notes = listOf(
+            "language" to (language?.id ?: ""),
+            "heard" to hypotheses.joinToString(" | "),
+            "understood" to (turn?.heard ?: ""),
+            "command" to (turn?.command?.toString() ?: ""),
+            "pre_roll_ms" to (audio.preRoll * 1000L / CaptureStore.RATE).toString(),
+            "mic_source" to settings.micSource,
+            "auto_gain" to settings.autoGain.toString(),
+            "app_version" to BuildConfig.VERSION_NAME,
+        )
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                store.save(audio.samples, notes)
+            } catch (e: java.io.IOException) {
+                Log.w(TAG, "Could not save a recording", e)
+            }
         }
     }
 
@@ -303,6 +377,7 @@ class VoiceService : LifecycleService(), VoiceEngine.Listener {
         private const val NOTIFICATION_ID = 1
         private const val BEEP_VOLUME = 60
         private const val BEEP_MS = 120
+        private const val CAPTURE_DIR = "captures"
 
         /** Starts (or pokes) the service. Without the mic permission it records the problem instead. */
         fun start(context: Context, action: String = ACTION_START) {

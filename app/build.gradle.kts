@@ -98,6 +98,7 @@ kover {
         filters {
             includes {
                 packages("com.retrobrax.vox.nlu", "com.retrobrax.vox.lang")
+                classes("com.retrobrax.vox.stt.AutoGain*", "com.retrobrax.vox.stt.CaptureStore*")
             }
         }
         variant("debug") {

@@ -31,11 +31,19 @@ class LanguagesTest {
             val all = listOf(
                 p.didNotUnderstand(), p.error(), p.cancelled(), p.callsNotReady(), p.noNavApp(),
                 p.navigatingTo("X"), p.playing("X"), p.noMusicApp(), p.volume(50), p.appNotFound("X"),
-                p.opening("X"), p.needsBackgroundPermission(),
+                p.opening("X"), p.needsBackgroundPermission(), p.noRadioApp(), p.radioCannotTune(891), p.tuningRadio(891),
+                p.volumeUnchanged(),
             ) + SavedPlace.entries.flatMap { listOf(p.noSavedPlace(it), p.navigatingToSaved(it)) }
             all.forEach { assertTrue("${pack.id}: blank phrase", it.isNotBlank()) }
             assertTrue(pack.displayName.isNotBlank())
         }
+    }
+
+    @Test fun frequencies_read_in_the_language() {
+        assertTrue(Languages.PT_BR.phrases.radioCannotTune(891).contains("89,1"))
+        assertTrue(Languages.EN_US.phrases.radioCannotTune(1015).contains("101.5"))
+        assertTrue(Languages.PT_BR.phrases.tuningRadio(941).contains("94,1"))
+        assertTrue(Languages.EN_US.phrases.tuningRadio(1080).contains("108.0"))
     }
 
     @Test fun aliases_are_keyed_by_folded_words() {

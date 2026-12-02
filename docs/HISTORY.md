@@ -43,3 +43,43 @@ English, with room for more languages and for optional online features later.
   Dependabot with a 3-day cooldown, SHA-pinned actions.
 - Release workflow: version bump on main → verify → signed APK with the
   pinned certificate → tag + GitHub Release with the APK and its sha256.
+- First drive (2026-12-02): it barely woke to "ei vox" without shouting, and
+  misheard commands ("abre o Google Maps" → "abriu", "abreu"; Waze and Spotify
+  never understood). `scripts/listen-bench.py` (a Piper pt-BR voice through
+  Vosk on a PC) showed why: the wake grammar swallows "ei" ("ei vox" woke 4 in
+  15 times, "oi vox" and "ok vox" 15 in 15); the small pt model has no
+  "waze"/"spotify" ("quase", "suporte") and writes "abre o" as "abril";
+  quiet audio loses words that 18 dB of gain brings back. Fixes: "oi vox"
+  added and shown first; the command recognizer's three best guesses tried in
+  order; pt rules take the misheard verbs, "pra casa" without a verb, and
+  aliases for the names the model can't write; automatic gain for quiet mics
+  (`AutoGain`); settings for the mic source, a level meter, and opt-in
+  diagnostic recordings of the last 20 commands (`CaptureStore`).
+- Second round in the car (2026-12-02): "abre a câmera" found no app, "rádio
+  89.1" wasn't a command, "aumenta o volume" was understood but nothing moved.
+  Radio commands now parse in pt-BR and en-US ("rádio 89.1", "sintoniza a
+  rádio noventa e quatro vírgula sete", "liga o rádio", which was taken as a
+  call) and open the radio app; tuning waits for discovery. Volume changes are
+  checked: when Android's music volume doesn't move, the reply says so and the
+  log records what Android reports. An app not found logs the unit's launcher
+  labels.
+- The owner's unit and its firmware (2026-12-02): `QF001.20261016.192119`
+  is Android 10 (API 29) although About says 14, hides developer options but
+  runs a root `adbd` on Wi-Fi port 9876 with no prompt, blocks app volume
+  changes behind `persist.sys.qf.adjust.volume` (flags `7419` skip it), and
+  tunes the radio with the `ailit.set.radio.frequency` broadcast.
+  `HEAD_UNIT.md` records it, read from the update package on a PC.
+- Fixes from the firmware (2026-12-02): on QF units volume commands move
+  the MCU's volume (0–32) through the firmware's `mcu_service`, falling back
+  to Android's; "rádio 89.1" tunes the vendor radio with its
+  `ailit.set.radio.frequency` broadcast and says "Sintonizando 89,1"; camera
+  aliases for the unit's labels ("câmera de ré" → AUX, "câmera frontal" →
+  Front Camera, "câmera 360" → 360 Panorama). `docs/FINDINGS.md` gathers
+  what the unit and its firmware show, in English, to share with the manual
+  project. All to be confirmed on the unit.
+- With the manual project's additions to `FINDINGS.md` (factory codes,
+  vehicle signals, the background cleaner, the external Bluetooth module,
+  the CAN box): Bluetooth calls on the QF unit don't change Android's audio
+  mode, so the mic now also pauses on the vendor's `PHONE_CALL_START` /
+  `END` broadcasts; `HEAD_UNIT.md` says to choose Vox as the default voice
+  app, which also spares it from the vendor's background cleaner.

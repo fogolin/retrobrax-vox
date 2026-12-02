@@ -84,8 +84,59 @@ class CommandParserTest {
         assertEquals(Command.VolumeSet(100), p("volume cento e vinte"))
         assertEquals(Command.VolumeSet(40), p("volume 40"))
         assertEquals(Command.OpenApp("câmera"), p("abre a câmera"))
+        assertEquals(Command.OpenApp("câmera de ré"), p("abre a câmera de ré"))
+        assertEquals(Command.OpenApp("câmera trezentos e sessenta"), p("abre a câmera trezentos e sessenta"))
         // An unparseable level is not a volume command.
         assertEquals(Command.Unknown("volume talvez"), p("volume talvez"))
+    }
+
+    /**
+     * Transcripts vosk-model-small-pt-0.3 gave for spoken commands (listening bench,
+     * synthetic pt-BR voice, 2026-12-02), next to what was said.
+     */
+    @Test fun as_the_small_pt_model_hears_them() {
+        assertEquals(Command.OpenApp("google maps"), p("abril google maps")) // abre o google maps
+        assertEquals(Command.OpenApp("google maps"), p("abriu o google maps"))
+        assertEquals(Command.OpenApp("youtube"), p("abreu youtube")) // abre o youtube
+        assertEquals(Command.OpenApp("configurações"), p("abri as configurações"))
+        assertEquals(Command.OpenApp("quase"), p("abril quase")) // abre o waze: AppMatcher's alias does the rest
+        assertEquals(Command.OpenApp("suporte"), p("abre o suporte")) // abre o spotify
+        assertEquals(Command.OpenApp("dizer"), p("abreu dizer")) // abre o deezer
+        assertEquals(Command.Play, p("toca no suporte")) // toca no spotify
+        assertEquals(Command.PlaySearch("legião urbana"), p("toca legião urbana no suporte"))
+        assertEquals(Command.PlaySearch("legião urbana"), p("toca a legião urbana no esporte"))
+        assertEquals(Command.Next, p("passe uma música")) // próxima música
+        assertEquals(Command.Next, p("próxima a música"))
+        assertEquals(Command.Previous, p("volto a música")) // volta a música
+        assertEquals(Command.VolumeUp, p("aumento do volume")) // aumenta o volume
+        assertEquals(Command.VolumeDown, p("abaixo o volume")) // abaixa o volume
+        assertEquals(Command.VolumeDown, p("a baixo volume"))
+        assertEquals(Command.NavigateSaved(SavedPlace.WORK), p("para o trabalho")) // me leva pro trabalho
+        assertEquals(Command.NavigateSaved(SavedPlace.HOME), p("para casa")) // leva para casa
+        assertEquals(Command.Pause, p("oi vox pausa"))
+        // Still nothing on their own.
+        assertEquals(Command.Unknown("abril"), p("abril"))
+        assertEquals(Command.Pause, p("para"))
+    }
+
+    @Test fun radio() {
+        assertEquals(Command.Radio(891), p("rádio 89.1"))
+        assertEquals(Command.Radio(891), p("rádio oitenta e nove ponto um"))
+        assertEquals(Command.Radio(940), p("sintoniza rádio noventa e quatro vírgula zero")) // as the model wrote it
+        assertEquals(Command.Radio(1011), p("coloca na rádio cento e um ponto um"))
+        assertEquals(Command.Radio(891), p("oitenta e nove ponto um")) // "rádio" dropped
+        assertEquals(Command.Radio(null), p("liga o rádio")) // not a call
+        assertEquals(Command.Radio(null), p("ligo rádio"))
+        assertEquals(Command.Radio(null), p("abre o rádio"))
+        assertEquals(Command.Radio(null), p("rádio"))
+        assertEquals(Command.Radio(1015), p("tune to one hundred one point five"))
+        assertEquals(Command.Radio(891), p("radio 89.1"))
+        assertEquals(Command.Radio(null), p("turn on the radio"))
+        assertEquals(Command.Radio(null), p("play the radio"))
+        // Outside the FM band, or no decimal: not a station.
+        assertEquals(Command.Unknown("rádio 120.5"), p("rádio 120.5"))
+        assertEquals(Command.Unknown("oitenta e nove pontos"), p("oitenta e nove pontos"))
+        assertEquals(Command.Call("maria"), p("liga para a Maria"))
     }
 
     @Test fun more_english() {

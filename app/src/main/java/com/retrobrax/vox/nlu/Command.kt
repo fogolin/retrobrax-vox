@@ -23,6 +23,14 @@ sealed interface Command {
     data class VolumeSet(val percent: Int) : Command
 
     data class OpenApp(val name: String) : Command
+
+    /** The unit's radio; [tenthsMhz] 891 = FM 89.1, null = just the radio. */
+    data class Radio(val tenthsMhz: Int?) : Command {
+        companion object {
+            /** FM band, 87.5–108.0 MHz. */
+            val FM = 875..1080
+        }
+    }
     data class Call(val contact: String) : Command
 
     data object Cancel : Command

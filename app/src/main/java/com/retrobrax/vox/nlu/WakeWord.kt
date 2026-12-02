@@ -32,12 +32,20 @@ class WakeWord(phrases: List<String>) {
     }
 }
 
-/** Reads the one string field Vosk's result JSON carries (`text` or `partial`). */
+/**
+ * Reads the text out of Vosk's result JSON: `text`, `partial`, or with
+ * `setMaxAlternatives` one `text` per alternative, best first.
+ */
 object VoskJson {
     private val FIELD = Regex("\"(text|partial)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+    private val ESCAPE = Regex("\\\\(.)")
 
-    fun text(json: String?): String {
-        val m = json?.let(FIELD::find) ?: return ""
-        return m.groupValues[2].replace(Regex("\\\\(.)"), "$1").trim()
-    }
+    /** The first (best) text; empty when there is none. */
+    fun text(json: String?): String = json?.let(FIELD::find)?.let(::unescape).orEmpty()
+
+    /** Every non-empty text, best first, without repeats. */
+    fun texts(json: String?): List<String> =
+        json?.let { FIELD.findAll(it).map(::unescape).filter(String::isNotEmpty).distinct().toList() }.orEmpty()
+
+    private fun unescape(m: MatchResult) = m.groupValues[2].replace(ESCAPE, "$1").trim()
 }

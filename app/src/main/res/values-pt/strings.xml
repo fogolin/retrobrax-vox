@@ -13,7 +13,7 @@
 
     <string name="status_stopped">Parado</string>
     <string name="status_loading">Carregando o modelo de voz…</string>
-    <string name="status_waiting">Aguardando \"Ei Vox\"</string>
+    <string name="status_waiting">Aguardando \"Oi Vox\"</string>
     <string name="status_waiting_phrase">Diga \"%1$s\"</string>
     <string name="status_idle">Pronto (botão Falar)</string>
     <string name="status_listening">Ouvindo…</string>
@@ -28,9 +28,19 @@
     <string name="problem_no_voice">Não há voz de leitura para este idioma: as respostas ficam mudas. Instale uma nas configurações de conversão de texto em voz do Android.</string>
 
     <string name="section_voice">Voz</string>
-    <string name="wake_enabled">Ouvir a palavra de ativação (\"Ei Vox\")</string>
+    <string name="wake_enabled">Ouvir a palavra de ativação (\"Oi Vox\")</string>
     <string name="speak_replies">Responder em voz alta</string>
     <string name="start_on_boot">Iniciar quando a central ligar</string>
+
+    <string name="section_mic">Microfone</string>
+    <string name="mic_level">Nível do microfone: %1$d dB · ganho +%2$d dB</string>
+    <string name="mic_level_hint">Fale em tom normal: se a barra mal se mexe, tente outra fonte ou o ganho automático.</string>
+    <string name="mic_source_recognition">Reconhecimento de voz (padrão)</string>
+    <string name="mic_source_default">Microfone</string>
+    <string name="mic_source_call">Chamada (cancela eco e ruído)</string>
+    <string name="auto_gain">Aumentar microfone baixo (ganho automático)</string>
+    <string name="capture_audio">Salvar o áudio dos últimos 20 comandos (diagnóstico)</string>
+    <string name="capture_audio_hint">Fica nesta central, na pasta do app. Desligar e salvar apaga tudo.</string>
 
     <string name="section_navigation">Navegação</string>
     <string name="waze">Waze</string>

@@ -15,16 +15,33 @@ passes, then release `0.1.0`.
 ## M2 — The unit's own features (needs discovery)
 
 - Calls through the vendor Bluetooth app ("liga pra mãe"), contacts matched
-  with folding like apps.
-- Radio: FM presets, "rádio 89.1".
-- Volume through the MCU if `STREAM_MUSIC` doesn't move it.
+  with folding like apps. QF unit: calls run on an external module through
+  `com.qf.bluetooth`, whose dial interface isn't traced yet.
+- Radio: "rádio 89.1" parses and opens the radio app (2026-12-02) and tunes
+  the QF radio by its broadcast (built from the firmware, to confirm on the
+  unit). Next: next / previous station and seek (`/customize/radio/*`).
+- Volume: the QF unit's MCU volume through `mcu_service` (built from the
+  firmware, to confirm; does the knob continue from the new level?).
 - Voice key caught directly (keycode / broadcast).
-- Start on ignition (ACC on), not only on boot.
+- Start on ignition (ACC on), not only on boot. On the QF unit the unit
+  sleeps, `com.qf.action.ACC_ON` / `ACC_OFF` reach only receivers registered
+  at run time, and the vendor's cleaner spares the chosen voice app: first
+  see whether the service survives as that app. On Android 14+ a boot
+  broadcast can't start the microphone service at all: start it through an
+  activity (the overlay permission allows background activity starts).
 
 ## M3 — Better listening
 
-- Measure false wakes; tune (endpointing, requiring a final result, a
-  confidence threshold).
+- Done 2026-12-02, after the first drive: "oi vox" (the grammar swallowed
+  "ei"), three recognizer guesses, the model's mishearings in the pt rules,
+  automatic gain, mic source / level meter / diagnostic recordings, and
+  `scripts/listen-bench.py`. Next: confirm with the driver's recordings.
+- Measure false wakes, "oi vox" included; tune (endpointing, requiring a
+  final result, a confidence threshold).
+- English app names the small models can't write (Waze, Spotify, WhatsApp):
+  aliases cover what we've heard; a stronger offline recognizer for the
+  command (Whisper-class, Vosk kept for the wake word) is the real fix, at the
+  cost of size and latency on the unit.
 - A trained "hey vox" detector behind `WakeWord` (licensing first:
   [TODO.md](../TODO.md) item 5).
 - Optional bigger models per language where the unit has the RAM.
