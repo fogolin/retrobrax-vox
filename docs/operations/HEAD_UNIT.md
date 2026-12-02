@@ -62,7 +62,8 @@ Build the APK beforehand, on `main`:
 
 ```sh
 scripts/fetch-models.sh && ./gradlew clean assembleDebug
-# app/build/outputs/apk/debug/app-debug.apk (~115 MB with pt-BR and en-US).
+# app/build/outputs/apk/debug/app-debug.apk: ~115 MB with pt-BR and en-US,
+# ~155 MB with es-419 too (every model in scripts/models.txt goes in).
 # "clean": debug builds patch the APK in place and keep the space of removed files.
 ```
 
