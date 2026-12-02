@@ -19,15 +19,22 @@ updates:
     commit-message:
       prefix: chore(deps)
     groups:
-      # AGP, Kotlin and Kover move together (CLAUDE.md "Rules"): one PR.
+      # The pinned toolchain moves together (CLAUDE.md "Rules"): AGP, Kotlin,
+      # Kover and the Gradle wrapper, majors included, in one PR.
+      # "org.jetbrains.kotlin.*" (with the dot) leaves out kotlinx-coroutines.
       android-toolchain:
-        patterns: ["com.android.*", "org.jetbrains.kotlin*", "org.jetbrains.kotlinx.kover*"]
+        patterns: ["com.android.*", "org.jetbrains.kotlin.*", "org.jetbrains.kotlinx.kover*", "gradle-wrapper"]
       # Vosk changes the native library and model compatibility: alone, tested on a unit.
       vosk:
         patterns: ["com.alphacephei:*"]
-      # One PR per week for everything else non-breaking.
+      # One PR per week for everything else non-breaking. The exclusions are
+      # needed: a group with no patterns matches every dependency and Dependabot
+      # ranks it "more specific", so it would take the two groups above
+      # (2026-12-02: Kotlin and Kover landed here, AGP and Gradle in PRs of their own).
       minor-and-patch:
         update-types: [minor, patch]
+        exclude-patterns:
+          ["com.android.*", "org.jetbrains.kotlin.*", "org.jetbrains.kotlinx.kover*", "gradle-wrapper", "com.alphacephei:*"]
 
   # Keeps the SHA-pinned actions current.
   - package-ecosystem: github-actions
