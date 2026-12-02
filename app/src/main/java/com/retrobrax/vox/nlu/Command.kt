@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.retrobrax.vox.nlu
+
+/**
+ * What the user asked for, independent of language. Text slots keep the words
+ * as spoken (lowercase, accents kept), so replies read naturally; matching code
+ * folds them itself.
+ */
+sealed interface Command {
+    data class Navigate(val destination: String) : Command
+    data class NavigateSaved(val place: SavedPlace) : Command
+
+    data object Play : Command
+    data object Pause : Command
+    data object Next : Command
+    data object Previous : Command
+    data class PlaySearch(val query: String) : Command
+
+    data object VolumeUp : Command
+    data object VolumeDown : Command
+    data object Mute : Command
+    data class VolumeSet(val percent: Int) : Command
+
+    data class OpenApp(val name: String) : Command
+    data class Call(val contact: String) : Command
+
+    data object Cancel : Command
+
+    /** Nothing matched. [text] is the recognized text, unchanged. */
+    data class Unknown(val text: String) : Command
+}
+
+enum class SavedPlace { HOME, WORK }

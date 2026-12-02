@@ -1,0 +1,74 @@
+name: CI
+
+# Runs the suite (verify.yml) on pull requests. Ported from the Bits repos
+# (bits-mslists-mcp, after bits-contaazul-mcp).
+#
+#   changes — which kind of change this is (docs only or code)
+#   verify  — verify.yml: basics, checks
+#
+# Spends few Actions minutes (docs/operations/TESTING.md "CI"):
+#  - The `changes` job reads the PR's changed files (scripts/ci-changes.sh).
+#    Docs only (docs/**, *.md): just the secret scan runs; `checks` reports as
+#    skipped, which still satisfies required checks.
+#  - Runs once per pull request: when opened ready or marked ready. A draft
+#    runs nothing; pushes to a ready PR run nothing. Run again with
+#    `gh pr ready --undo && gh pr ready`, or by hand (workflow_dispatch).
+#  - No run on a push to main: the PR ran the suite, and release.yml runs it
+#    again before a release.
+#  - With the repository variable RUNNER set, jobs run on that self-hosted
+#    runner label instead of GitHub's.
+#  - Dependabot's PRs run nothing when Dependabot opens them: new dependency
+#    versions only execute once the owner starts CI (draft, then ready).
+# `scripts/ci-local.sh` runs the same steps on your machine.
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # What this pull request can affect. A manual run (workflow_dispatch) runs everything.
+  changes:
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && github.triggering_actor != 'dependabot[bot]'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The PR's files through the API (renames count with both names);
+      # `--explain` logs which kind each file is.
+      - name: Changed files
+        id: paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PR" ]; then
+            scripts/ci-changes.sh --all | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' \
+            | scripts/ci-changes.sh --explain | tee -a "$GITHUB_OUTPUT"
+
+  verify:
+    needs: changes
+    uses: ./.github/workflows/verify.yml
+    with:
+      code: ${{ needs.changes.outputs.code == 'true' }}

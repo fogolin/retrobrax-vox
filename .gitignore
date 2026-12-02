@@ -1,0 +1,22 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Speech models: scripts/fetch-models.sh downloads them (zips cached in .cache/)
+app/src/main/assets/models/
+.cache/
+
+# Head-unit survey output (scripts/adb-discovery.sh): device details, share by hand
+discovery/
+
+# Signing keys never enter the repo (docs/operations/RELEASE.md "Signing")
+*.jks
+*.keystore
+*.p12
