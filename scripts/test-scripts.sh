@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Tests for the CI and release scripts. Offline, no install beyond bash, git
+# Tests for the CI, release and tooling scripts. Offline, no install beyond bash, git
 # and python3. Run by verify.yml and scripts/ci-local.sh.
 set -uo pipefail
 
@@ -97,6 +97,44 @@ ok "vocab has words" python3 -I "$s/check-vocab.py" "$model" ei vox música
 ko "vocab missing word" python3 -I "$s/check-vocab.py" "$model" hey vox
 ko "no model" python3 -I "$s/check-vocab.py" "$model/nope" vox
 rm -rf "$model"
+
+# --- wake-bench.py (no vosk needed: phrases, matching, argument and file checks)
+eq "pack phrases pt-BR" "ei vox,hei vox,ok vox" "$(python3 -I "$s/wake-bench.py" --list-phrases pt-BR | paste -sd,)"
+eq "pack phrases en-US" "hey vox,ok vox,okay vox" "$(python3 -I "$s/wake-bench.py" --list-phrases en-US | paste -sd,)"
+ko "unknown pack" python3 -I "$s/wake-bench.py" --list-phrases xx
+ko "no files" python3 -I "$s/wake-bench.py" --lang pt-BR
+# Same cases as WakeWordTest.kt, so the Python copy keeps matching the app.
+ok "matches like WakeWord.kt" python3 -I -B - "$s/wake-bench.py" <<'EOF'
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("wake_bench", sys.argv[1])
+wb = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(wb)
+pt, en = wb.WakeWord(wb.pack_phrases("pt-BR")), wb.WakeWord(wb.pack_phrases("en-US"))
+assert pt.grammar_json == '["ei vox", "hei vox", "ok vox", "[unk]"]', pt.grammar_json
+assert pt.heard_in("ei vox") and pt.heard_in("[unk] ok vox") and en.heard_in("Hey, Vox!")
+assert not en.heard_in("[unk]") and not en.heard_in("hey voxel") and not pt.heard_in("")
+assert wb.fold("Legião Urbana") == "legiao urbana" and wb.WakeWord(["Hé VÓX"]).heard_in("he vox")
+assert pt.words == {"ei", "hei", "ok", "vox"}
+try:
+    wb.WakeWord([" "])
+    raise SystemExit("blank phrase accepted")
+except ValueError:
+    pass
+EOF
+wav=$(mktemp -d)
+python3 -I - "$wav" <<'EOF'
+import sys, wave
+for name, channels, rate in (("good", 1, 16000), ("stereo", 2, 16000), ("rate", 1, 44100)):
+    with wave.open(f"{sys.argv[1]}/{name}.wav", "wb") as w:
+        w.setnchannels(channels)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(2 * channels * 1600))
+EOF
+ko "stereo wav refused" python3 -I "$s/wake-bench.py" --lang pt-BR --model "$wav" "$wav/stereo.wav"
+ko "44.1 kHz wav refused" python3 -I "$s/wake-bench.py" --lang pt-BR --model "$wav" "$wav/rate.wav"
+ko "missing model" python3 -I "$s/wake-bench.py" --lang pt-BR --model "$wav/nope" "$wav/good.wav"
+rm -rf "$wav"
 
 echo "scripts: $pass passed, $fail failed"
 [[ "$fail" == 0 ]]

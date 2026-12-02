@@ -16,6 +16,9 @@ app/src/main/assets/models/
 # Head-unit survey output (scripts/adb-discovery.sh): device details, share by hand
 discovery/
 
+# Audio for scripts/wake-bench.py: drives and voices, private
+recordings/
+
 # Signing keys never enter the repo (docs/operations/RELEASE.md "Signing")
 *.jks
 *.keystore

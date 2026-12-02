@@ -37,6 +37,10 @@ English, with room for more languages and for optional online features later.
   package default, telling the driver when background starts are blocked,
   "no music app" reply, foreground-service type only on Android 11+,
   overlay-permission screen fallback for stripped ROMs.
+- `scripts/wake-bench.py`: counts wake triggers in recordings the way the app
+  listens, today's policy (partial results) next to "final results only" with
+  confidence, for M3's false-wake work. Recordings live in the git-ignored
+  `recordings/`. 2026-12-02.
 - Bits-style quality gates: draft-PR CI (`ci.yml`, `verify.yml`,
   `subjects.yml`), gitleaks, Android lint with warnings as errors, Kotlin
   warnings as errors, Kover coverage floors, script tests, commit-msg hook,
