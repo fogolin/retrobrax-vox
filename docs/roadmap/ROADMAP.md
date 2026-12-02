@@ -23,8 +23,9 @@ passes, then release `0.1.0`.
 
 ## M3 — Better listening
 
-- Measure false wakes; tune (endpointing, requiring a final result, a
-  confidence threshold).
+- Measure false wakes (`scripts/wake-bench.py` on recordings,
+  [TESTING.md](../operations/TESTING.md#false-wakes)); tune (endpointing,
+  requiring a final result, a confidence threshold).
 - A trained "hey vox" detector behind `WakeWord` (licensing first:
   [TODO.md](../TODO.md) item 5).
 - Optional bigger models per language where the unit has the RAM.

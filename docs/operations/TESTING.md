@@ -31,7 +31,7 @@ with `sdk.dir`.
 | `.../nlu/WakeWordTest.kt` | Grammar JSON per language, detection, Vosk result JSON | JVM | 4 |
 | `.../nlu/AssistantTest.kt` | One turn; fallback only for non-empty unknown text | JVM | 3 |
 | `.../lang/LanguagesTest.kt` | Unique BCP 47 ids, lookup, every reply written in every language, folded alias keys, wake words listed in `scripts/models.txt` | JVM | 5 |
-| `scripts/test-scripts.sh` | `check-subjects.sh`, `ci-changes.sh`, `release-plan.sh` (temp git repo), `check-vocab.py` (synthetic FST) | bash | 30 |
+| `scripts/test-scripts.sh` | `check-subjects.sh`, `ci-changes.sh`, `release-plan.sh` (temp git repo), `check-vocab.py` (synthetic FST), `wake-bench.py` (pack phrases, matching as `WakeWord.kt` does, WAV and model checks; no Vosk needed) | bash | 38 |
 
 ### Design
 
@@ -98,6 +98,45 @@ Dependabot, weekly, 3-day cooldown: the Android toolchain (AGP + Kotlin +
 Kover) as one group, Vosk alone (native library: test on the unit), the rest
 as one minor/patch PR, and the pinned actions. Its PRs run CI only when the
 owner starts it.
+
+## False wakes
+
+`scripts/wake-bench.py` (M3) plays recordings through the wake recognizer the
+way the app listens: 100 ms at a time, grammar = wake phrases + `[unk]`. It
+counts triggers under two policies: `partial`, what the app does today, and
+`final`, only final results, with the wake words' confidence. After a trigger
+it skips 5 s (`--cooldown`), the time the app spends taking the command and
+replying.
+
+Once, in a virtualenv outside the repo (Vosk is only for this tool; CI
+doesn't install it):
+
+```bash
+python3 -m venv ~/.venvs/vox-bench
+~/.venvs/vox-bench/bin/pip install vosk==0.3.45
+scripts/fetch-models.sh pt-BR
+```
+
+Record drives with the radio and people talking (a phone on the dash will do),
+into `recordings/`: git-ignored, because it is private audio. Then convert them
+to 16 kHz mono WAV:
+
+```bash
+ffmpeg -i drive.m4a -ar 16000 -ac 1 -sample_fmt s16 recordings/drive.wav
+```
+
+```bash
+bench=~/.venvs/vox-bench/bin/python
+$bench -I scripts/wake-bench.py --lang pt-BR recordings/drive*.wav                    # false wakes per hour
+$bench -I scripts/wake-bench.py --lang pt-BR --expect wake recordings/ei-vox-*.wav    # clips of the wake phrase that trigger
+$bench -I scripts/wake-bench.py --lang pt-BR --phrase "ok vox" recordings/drive*.wav  # try another phrase
+```
+
+Limits: the PC runs Vosk 0.3.45 (Python), not the unit's vosk-android 0.3.75,
+and a phone mic is not the unit's mic. Use the numbers to compare phrases and
+policies with each other, then confirm on the unit (the 30-minute count
+below). With a grammar this small, Vosk's word confidence often reads 1.00:
+check that `--min-conf` separates anything before relying on it.
 
 ## On the head unit
 
