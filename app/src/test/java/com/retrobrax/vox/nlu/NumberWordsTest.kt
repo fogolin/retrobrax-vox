@@ -32,6 +32,19 @@ class NumberWordsTest {
         assertNull(en.level("loud"))
     }
 
+    @Test fun spanish() {
+        val es = Languages.ES_419.numbers
+        assertEquals(25, es.parse("veinticinco"))
+        assertEquals(45, es.parse("cuarenta y cinco"))
+        assertEquals(16, es.parse("dieciseis"))
+        assertEquals(100, es.parse("cien"))
+        assertEquals(120, es.parse("ciento veinte"))
+        assertEquals(60, es.level("sesenta por ciento"))
+        assertEquals(100, es.level("maximo"))
+        assertEquals(0, es.level("minimo"))
+        assertNull(es.parse("quizas"))
+    }
+
     @Test fun digits_and_clamping() {
         assertEquals(42, en.parse("42"))
         assertEquals(100, en.level("250"))

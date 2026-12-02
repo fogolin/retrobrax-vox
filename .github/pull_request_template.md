@@ -13,7 +13,7 @@ Title: type(scope): what   — docs/operations/TESTING.md "Commit subjects".
 - [ ] Labels set (`enhancement` / `bug` / `documentation` / `security`), assignee set
 - [ ] `scripts/ci-local.sh` passes on the last commit
 - [ ] Behaviour change: a line in [docs/HISTORY.md](../docs/HISTORY.md) under "Unreleased"; `versionName` bumped only to publish ([RELEASE.md](../docs/operations/RELEASE.md))
-- [ ] New spoken phrase or command: every language pack has it, with tests (pt-BR and en-US)
+- [ ] New spoken phrase or command: every language pack has it, with tests (pt-BR, en-US, es-419)
 - [ ] New wake word: in `scripts/models.txt` and checked against the model (`scripts/fetch-models.sh`)
 - [ ] New app the assistant looks for: declared under `<queries>` in the manifest
 - [ ] Tested on a head unit, or says why not

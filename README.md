@@ -1,9 +1,9 @@
 # Retrobrax Vox
 
 Offline voice assistant for Android head units. Say **"Hey Vox"** (em
-português: **"Ei Vox"**) and drive: navigation, music, volume and apps, in
-Brazilian Portuguese and English. No account, no activation code, no internet
-needed. An open alternative to paid closed assistants like Toppal Voice, built
+português: **"Ei Vox"**; en español: **"Oye Vox"**) and drive: navigation,
+music, volume and apps, in Brazilian Portuguese, English and Latin American
+Spanish. No account, no activation code, no internet needed. An open alternative to paid closed assistants like Toppal Voice, built
 on a UIS7862 unit.
 
 ## How it works
@@ -18,20 +18,20 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Commands
 
-| Português | English | Does |
-|---|---|---|
-| me leva para o aeroporto · rota para o posto shell | navigate to the airport | Waze (or Google Maps) |
-| me leva pra casa · rota pro trabalho | take me home · go to work | Saved addresses |
-| toca Legião Urbana · coloca um jazz | play Metallica | Spotify search & play |
-| pausa · continua · próxima · anterior | pause · resume · next · previous | Media keys |
-| aumenta o volume · abaixa o som · mudo | volume up · turn it down · mute | Music volume |
-| volume cinquenta · volume no máximo | set volume to thirty | Volume in % |
-| abre o Waze · abre a câmera | open Spotify | Opens the app, tolerating mishearing |
-| liga pra mãe | call mom | **Not yet**: waits for head-unit discovery |
-| cancela | never mind | Stops listening |
+| Português | English | Español | Does |
+|---|---|---|---|
+| me leva para o aeroporto · rota para o posto shell | navigate to the airport | llévame al aeropuerto | Waze (or Google Maps) |
+| me leva pra casa · rota pro trabalho | take me home · go to work | llévame a casa · vamos al trabajo | Saved addresses |
+| toca Legião Urbana · coloca um jazz | play Metallica | pon a Maná · pon algo de jazz | Spotify search & play |
+| pausa · continua · próxima · anterior | pause · resume · next · previous | pausa · continúa · siguiente · anterior | Media keys |
+| aumenta o volume · abaixa o som · mudo | volume up · turn it down · mute | súbele · baja el volumen · silencio | Music volume |
+| volume cinquenta · volume no máximo | set volume to thirty | volumen al cincuenta · volumen al máximo | Volume in % |
+| abre o Waze · abre a câmera | open Spotify | abre Waze · abre la cámara | Opens the app, tolerating mishearing |
+| liga pra mãe | call mom | llama a mamá | **Not yet**: waits for head-unit discovery |
+| cancela | never mind | olvídalo | Stops listening |
 
 "Por favor" / "please" and the wake phrase in the same breath ("ei vox,
-pausa") are fine.
+pausa", "oye vox, pausa") are fine.
 
 ## Install
 
@@ -47,7 +47,7 @@ Requirements: JDK 17+ and the Android SDK (compileSdk 36), or Android Studio.
 
 ```bash
 scripts/install-hooks.sh       # once: commit-message hook
-scripts/fetch-models.sh        # speech models into app/src/main/assets/models/ (~120 MB, sha256-checked)
+scripts/fetch-models.sh        # speech models into app/src/main/assets/models/ (~180 MB, sha256-checked)
 ./gradlew testDebugUnitTest    # unit tests
 ./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
 scripts/ci-local.sh            # everything CI runs
@@ -63,7 +63,8 @@ instead:
 adb push vosk-model-small-pt-0.3 /sdcard/Android/data/com.retrobrax.vox.debug/files/models/pt-BR
 ```
 
-(`com.retrobrax.vox` for a release build; `en-US` for English.)
+(`com.retrobrax.vox` for a release build; `en-US` for English, `es-419` for
+Spanish.)
 
 ## Contributing
 

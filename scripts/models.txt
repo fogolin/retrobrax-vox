@@ -10,3 +10,4 @@
 # id    model                         sha256                                                            wake-words
 pt-BR   vosk-model-small-pt-0.3       6e1ce909032e1afa7a88e68a3d628ecafff302bdf195befab308826c395e93b7  ei,hei,ok,vox
 en-US   vosk-model-small-en-us-0.15   30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498  hey,ok,okay,vox
+es-419  vosk-model-small-es-0.42      09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f  hey,ok,oye,vox

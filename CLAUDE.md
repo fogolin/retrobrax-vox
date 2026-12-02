@@ -9,8 +9,8 @@ When the user says to remember something, add it here.
 **Retrobrax Vox**: an offline-first voice assistant for Android head units
 (built against a UIS7862 unit), replacing paid closed ones like Toppal Voice.
 "Hey Vox" (pt-BR: "ei vox") → offline speech-to-text (Vosk) → deterministic
-per-language rules → Android intents → spoken reply (system TTS). pt-BR and
-en-US today, built to take more languages. Online / paid features (an LLM
+per-language rules → Android intents → spoken reply (system TTS). pt-BR,
+en-US and es-419 (Latin American Spanish) today, built to take more languages. Online / paid features (an LLM
 fallback) come later through one interface and never block the offline path.
 GPL-3.0-or-later. Repo `fogolin/retrobrax-vox`, package `com.retrobrax.vox`.
 Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); plan:
@@ -70,7 +70,11 @@ run on the head unit.
   is a JRE, use `JAVA_HOME=~/.jdks/jbr-21.0.11`. `local.properties` points at
   `~/Android/Sdk` (compileSdk 36 is installed there).
 - The pt small model has no "hey": its wake phrases are "ei vox", "hei vox",
-  "ok vox". "vox" is in both vocabularies (checked 2026-12-02).
+  "ok vox". Spanish uses "oye vox", "hey vox", "ok vox". "vox" is in all three
+  vocabularies (checked 2026-12-02).
+- Tests parse with every language at once, first match wins (pt, en, es).
+  Spanish tests use a Spanish-only parser: Portuguese rules would catch some
+  Spanish phrases first ("pausa", "anterior").
 - `FOREGROUND_SERVICE_TYPE_MICROPHONE` is API 30: on Android 10 units the
   service starts with type 0 (lint `InlinedApi` caught it).
 - Utterance slots keep accents ("legião urbana") for replies; rules match

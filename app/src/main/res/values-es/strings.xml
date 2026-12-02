@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="listen_now_label">Vox: hablar</string>
+    <string name="notification_channel">Asistente de voz</string>
+
+    <string name="talk_now">Hablar</string>
+    <string name="start">Iniciar</string>
+    <string name="stop">Detener</string>
+    <string name="save">Guardar y reiniciar</string>
+    <string name="saved">Guardado</string>
+    <string name="version">Versión %1$s · GPL-3.0-or-later</string>
+
+    <string name="status_stopped">Detenido</string>
+    <string name="status_loading">Cargando el modelo de voz…</string>
+    <string name="status_waiting">Esperando \"Oye Vox\"</string>
+    <string name="status_waiting_phrase">Di \"%1$s\"</string>
+    <string name="status_idle">Listo (botón Hablar)</string>
+    <string name="status_listening">Escuchando…</string>
+    <string name="status_paused">En pausa durante la llamada</string>
+    <string name="status_error">No está funcionando</string>
+    <string name="last_heard">Escuché: \"%1$s\"\n→ %2$s</string>
+
+    <string name="problem_mic_permission">Permite el micrófono para usar comandos de voz.</string>
+    <string name="problem_model_missing">Esta versión no tiene el modelo de voz de %1$s. Consulta el README, \"Speech models\".</string>
+    <string name="problem_mic_busy">Otra aplicación está usando el micrófono. Reintentando…</string>
+    <string name="problem_unexpected">Algo salió mal. Toca Iniciar para intentarlo de nuevo.</string>
+    <string name="problem_no_voice">No hay voz de texto a voz para este idioma: las respuestas no se oyen. Instala una en la configuración de texto a voz de Android.</string>
+
+    <string name="section_voice">Voz</string>
+    <string name="wake_enabled">Escuchar la palabra de activación (\"Oye Vox\")</string>
+    <string name="speak_replies">Responder en voz alta</string>
+    <string name="start_on_boot">Iniciar cuando se encienda el estéreo</string>
+
+    <string name="section_navigation">Navegación</string>
+    <string name="waze">Waze</string>
+    <string name="google_maps">Google Maps</string>
+    <string name="home_address">Dirección de casa</string>
+    <string name="work_address">Dirección del trabajo</string>
+
+    <string name="background_permission">Permitir abrir aplicaciones en segundo plano</string>
+    <string name="background_permission_hint">Sin esto, Android impide que Vox abra Waze o Spotify cuando usas la palabra de activación.</string>
+    <string name="no_permission_screen">Este estéreo no tiene la pantalla de ese permiso. Consulta el README, \"First run\".</string>
+</resources>

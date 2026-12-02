@@ -24,9 +24,9 @@ with `sdk.dir`.
 
 | Where | What | Runs in | Count (2026-12-02) |
 | --- | --- | --- | --- |
-| `app/src/test/.../nlu/CommandParserTest.kt` | Every command in pt-BR and en-US, fillers ("por favor", "please"), wake phrase said with the command, accents kept in slots, numbers and max/min, one language at run time, unknown and empty input | JVM | 11 |
+| `app/src/test/.../nlu/CommandParserTest.kt` | Every command in pt-BR, en-US and es-419 (Spanish on its own parser), fillers ("por favor", "please"), wake phrase said with the command, accents kept in slots, numbers and max/min, one language at run time, unknown and empty input | JVM | 15 |
 | `.../nlu/AppMatcherTest.kt` | Exact, alias ("configurações" → Settings), word subset ("google maps" → Maps), misheard ("uaze", "spotfy"), no match | JVM | 3 |
-| `.../nlu/NumberWordsTest.kt` | pt and en number words, "por cento"/"percent", digits, clamping | JVM | 3 |
+| `.../nlu/NumberWordsTest.kt` | pt, en and es number words ("veinticinco" is one word), "por cento"/"percent"/"por ciento", digits, clamping | JVM | 4 |
 | `.../nlu/TextNormalizerTest.kt` | Cleaning, folding, clean/folded alignment | JVM | 3 |
 | `.../nlu/WakeWordTest.kt` | Grammar JSON per language, detection, Vosk result JSON | JVM | 4 |
 | `.../nlu/AssistantTest.kt` | One turn; fallback only for non-empty unknown text | JVM | 3 |
@@ -120,4 +120,5 @@ What the JVM can't check. Before a release, on the UIS7862 unit:
 - [ ] During a Bluetooth call the mic is released (status "Pausado") and
       comes back after.
 - [ ] After ignition off/on, the service is running again.
-- [ ] Same in English with the language switched.
+- [ ] Same in English, then in Spanish ("oye vox"), with the language
+      switched.

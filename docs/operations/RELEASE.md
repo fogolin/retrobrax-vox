@@ -69,8 +69,8 @@ builds an unsigned APK.
 
 ## What's in the APK
 
-ARM only (arm64-v8a, armeabi-v7a), both speech models in
-`assets/models/<id>/` (~100 MB total). On first start `ModelStore` unpacks the
+ARM only (arm64-v8a, armeabi-v7a), every speech model in
+`assets/models/<id>/` (pt-BR, en-US, es-419: ~140 MB total). On first start `ModelStore` unpacks the
 active language's model to `Android/data/com.retrobrax.vox/files/models/<id>`
 and re-unpacks only when the model's `uuid` changes.
 

@@ -78,12 +78,12 @@ first match wins. Slots come back from the *clean* text, so a reply reads
 | # | Decision | Why |
 | --- | --- | --- |
 | A1 | Vosk small models, offline | Free (Apache-2.0), on-device, ~31–40 MB per language, grammar mode doubles as a wake-word detector |
-| A2 | Wake word = grammar-restricted Vosk, not a trained model | Works today with stock models; "vox" is in both vocabularies; no licensing questions. Trade-off: more false triggers than a trained detector |
-| A3 | Wake phrases pt-BR "ei vox" / "hei vox" / "ok vox", en-US "hey vox" / "ok vox" / "okay vox" | The pt model has no "hey"; checked against the vocabularies 2026-12-02 |
+| A2 | Wake word = grammar-restricted Vosk, not a trained model | Works today with stock models; "vox" is in every model's vocabulary; no licensing questions. Trade-off: more false triggers than a trained detector |
+| A3 | Wake phrases pt-BR "ei vox" / "hei vox" / "ok vox", en-US "hey vox" / "ok vox" / "okay vox", es-419 "oye vox" / "hey vox" / "ok vox" | The pt model has no "hey"; "oye" is how Spanish says it. Checked against the vocabularies 2026-12-02 |
 | A4 | Deterministic regex rules per language | Predictable, testable, instant, offline; LLMs only as a later fallback |
 | A5 | Spoken replies in Kotlin language packs, UI in Android resources | Replies follow the chosen voice language, not the device locale; a missing reply is a compile error |
 | A6 | Own audio loop instead of Vosk's `SpeechService` | Two recognizers on one mic, muting while speaking, releasing the mic during calls |
 | A7 | Launch the matched activity, not the package's default | Vendor packages hold several launcher entries (radio, BT, camera) |
 | A8 | "Display over other apps" asked for | Android 10+ silently drops background activity starts otherwise |
 | A9 | ARM ABIs only in release (arm64-v8a, armeabi-v7a) | Head units are ARM; saves ~20 MB. arm64 `libvosk.so` is 16 KB-page aligned (checked 2026-12-02) |
-| A10 | One universal APK with both models (~100 MB) for now | Sideloaded; per-language APKs are on the roadmap |
+| A10 | One universal APK with every model (~140 MB with three) for now | Sideloaded; per-language APKs are on the roadmap |
