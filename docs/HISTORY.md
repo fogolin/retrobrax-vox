@@ -41,5 +41,8 @@ English, with room for more languages and for optional online features later.
   `subjects.yml`), gitleaks, Android lint with warnings as errors, Kotlin
   warnings as errors, Kover coverage floors, script tests, commit-msg hook,
   Dependabot with a 3-day cooldown, SHA-pinned actions.
+- Dependabot groups fixed: the toolchain group (now with the Gradle wrapper)
+  and the Vosk group matched nothing, because the minor/patch group claimed
+  every dependency. 2026-12-02.
 - Release workflow: version bump on main → verify → signed APK with the
   pinned certificate → tag + GitHub Release with the APK and its sha256.

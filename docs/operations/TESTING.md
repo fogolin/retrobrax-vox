@@ -94,9 +94,12 @@ Common scopes: `nlu`, `lang`, `stt`, `tts`, `actions`, `service`, `ui`,
 
 ## Dependency updates
 
-Dependabot, weekly, 3-day cooldown: the Android toolchain (AGP + Kotlin +
-Kover) as one group, Vosk alone (native library: test on the unit), the rest
-as one minor/patch PR, and the pinned actions. Its PRs run CI only when the
+Dependabot, weekly, 3-day cooldown: the Android toolchain (AGP, Kotlin,
+Kover and the Gradle wrapper, majors included) as one group, Vosk alone
+(native library: test on the unit), the rest as one minor/patch PR, and the
+pinned actions. The minor/patch group excludes the other two by name: without
+that, Dependabot puts their minor updates in it and their majors in PRs of
+their own. Its PRs run CI only when the
 owner starts it.
 
 ## On the head unit
