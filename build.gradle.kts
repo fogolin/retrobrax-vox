@@ -4,6 +4,6 @@
 // (CLAUDE.md "Rules"; Dependabot groups them as `android-toolchain`).
 plugins {
     id("com.android.application") version "8.13.0" apply false
-    id("org.jetbrains.kotlin.android") version "2.3.21" apply false
-    id("org.jetbrains.kotlinx.kover") version "0.9.9" apply false
+    id("org.jetbrains.kotlin.android") version "2.4.21" apply false
+    id("org.jetbrains.kotlinx.kover") version "0.9.11" apply false
 }
