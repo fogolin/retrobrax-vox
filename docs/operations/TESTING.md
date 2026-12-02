@@ -49,8 +49,8 @@ with `sdk.dir`.
 ### Coverage
 
 Kover over `com.retrobrax.vox.nlu` and `com.retrobrax.vox.lang`
-(`app/build.gradle.kts`): lines ≥ 95 %, branches ≥ 80 % (measured
-2026-12-02: 100 % / 82.9 %). **Floors only go up**: raise them when coverage
+(`app/build.gradle.kts`): lines ≥ 95 %, branches ≥ 82 % (measured
+2026-12-02: 100 % / 82.9 %, the same on AGP 8 and AGP 9). **Floors only go up**: raise them when coverage
 rises, never lower them to pass.
 
 ### Static checks
