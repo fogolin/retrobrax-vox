@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- English (default). Portuguese: values-pt/strings.xml. Spoken replies live in the language packs, not here. -->
+<resources>
+    <string name="app_name" translatable="false">Retrobrax Vox</string>
+    <string name="listen_now_label">Vox: talk</string>
+    <string name="notification_channel">Voice assistant</string>
+
+    <string name="talk_now">Talk</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="save">Save and restart</string>
+    <string name="saved">Saved</string>
+    <string name="version">Version %1$s · GPL-3.0-or-later</string>
+
+    <string name="status_stopped">Stopped</string>
+    <string name="status_loading">Loading the speech model…</string>
+    <string name="status_waiting">Waiting for \"Hey Vox\"</string>
+    <string name="status_waiting_phrase">Say \"%1$s\"</string>
+    <string name="status_idle">Ready (talk button)</string>
+    <string name="status_listening">Listening…</string>
+    <string name="status_paused">Paused during a call</string>
+    <string name="status_error">Not running</string>
+    <string name="last_heard">Heard: \"%1$s\"\n→ %2$s</string>
+
+    <string name="problem_mic_permission">Allow the microphone to use voice commands.</string>
+    <string name="problem_model_missing">No speech model for %1$s in this build. See the README, \"Speech models\".</string>
+    <string name="problem_mic_busy">Another app is using the microphone. Retrying…</string>
+    <string name="problem_unexpected">Something went wrong. Tap Start to try again.</string>
+    <string name="problem_no_voice">No text-to-speech voice for this language: replies are silent. Install one in Android\'s text-to-speech settings.</string>
+
+    <string name="section_voice">Voice</string>
+    <string name="wake_enabled">Listen for the wake word (\"Hey Vox\")</string>
+    <string name="speak_replies">Speak replies</string>
+    <string name="start_on_boot">Start when the unit turns on</string>
+
+    <string name="section_navigation">Navigation</string>
+    <string name="waze">Waze</string>
+    <string name="google_maps">Google Maps</string>
+    <string name="home_address">Home address</string>
+    <string name="work_address">Work address</string>
+
+    <string name="background_permission">Allow opening apps in the background</string>
+    <string name="background_permission_hint">Without it, Android blocks Vox from opening Waze or Spotify when you use the wake word.</string>
+    <string name="no_permission_screen">This unit has no screen for that permission. See the README, \"First run\".</string>
+</resources>

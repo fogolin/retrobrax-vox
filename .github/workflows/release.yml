@@ -1,0 +1,186 @@
+name: Release
+
+# Publishing is deliberate: bumping versionName in version.properties and
+# landing it on main is the only thing that releases. A push that doesn't touch
+# version.properties starts no run (path filter); one that touches it without
+# changing the version releases nothing; 0.0.0 (the version until the first
+# release) never releases; only main is ever released, a manual run from
+# another branch included. Same model as the Bits repos. docs/operations/RELEASE.md.
+#
+#   version  is there a release? (scripts/release-plan.sh)
+#   verify   the whole suite PRs run (verify.yml), on this exact commit: the
+#            release gate, since GitHub Free can't block a red merge
+#   build    GitHub Environment `release`: fetch the speech models (sha256
+#            pinned), build the signed APK, check the signing certificate is
+#            the pinned one, record its sha256
+#   publish  tag v<version> + GitHub Release with the commit subjects since
+#            the previous tag and the APK attached; only after a good build,
+#            so a failed build cuts no tag
+#
+# To retry a failed release, run this workflow by hand (Actions → Release →
+# Run workflow) on main: a manual run releases an untagged version without the
+# "changed by this push" rule.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - version.properties
+  workflow_dispatch:
+
+# Read-only by default; only `publish` writes (the tag and the Release).
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    # Never a branch: GitHub Free can't restrict the release Environment to
+    # main, so this is the guard (every later job needs this one).
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # BEFORE: the commit before this push (empty on a manual run).
+      - name: Release plan
+        id: plan
+        env:
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || '' }}
+        run: |
+          set -euo pipefail
+          scripts/release-plan.sh ${BEFORE:+--before "$BEFORE"} | tee -a "$GITHUB_STEP_SUMMARY"
+          scripts/release-plan.sh ${BEFORE:+--before "$BEFORE"} --github | tee -a "$GITHUB_OUTPUT"
+
+  verify:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/verify.yml
+
+  # Secrets from the GitHub Environment `release` (docs/operations/RELEASE.md
+  # "Signing"): VOX_KEYSTORE_BASE64, VOX_KEYSTORE_PASSWORD, VOX_KEY_ALIAS,
+  # VOX_KEY_PASSWORD; variable VOX_CERT_SHA256 (the certificate's fingerprint).
+  build:
+    needs: [version, verify]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    environment:
+      name: release
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # No cache writes from a job that holds the signing key.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      - name: Speech models
+        run: scripts/fetch-models.sh
+
+      - name: Build the signed APK
+        env:
+          VOX_KEYSTORE_BASE64: ${{ secrets.VOX_KEYSTORE_BASE64 }}
+          VOX_KEYSTORE_PASSWORD: ${{ secrets.VOX_KEYSTORE_PASSWORD }}
+          VOX_KEY_ALIAS: ${{ secrets.VOX_KEY_ALIAS }}
+          VOX_KEY_PASSWORD: ${{ secrets.VOX_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "$VOX_KEYSTORE_BASE64" ] || { echo "::error::VOX_KEYSTORE_BASE64 is not set in the release environment (docs/operations/RELEASE.md)"; exit 1; }
+          export VOX_KEYSTORE_FILE="$RUNNER_TEMP/vox.jks"
+          trap 'rm -f "$VOX_KEYSTORE_FILE"' EXIT
+          printf '%s' "$VOX_KEYSTORE_BASE64" | base64 -d > "$VOX_KEYSTORE_FILE"
+          ./gradlew --no-daemon assembleRelease
+
+      # A release signed with another key can't update installed copies: refuse it.
+      - name: Check the signing certificate
+        env:
+          EXPECTED: ${{ vars.VOX_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          [ -n "$EXPECTED" ] || { echo "::error::VOX_CERT_SHA256 is not set in the release environment"; exit 1; }
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
+          actual=$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -1)
+          expected=$(echo "$EXPECTED" | tr -d ': ' | tr 'A-F' 'a-f')
+          [ "$actual" = "$expected" ] || { echo "::error::APK signed with $actual, expected $expected"; exit 1; }
+
+      - name: Name and checksum
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/retrobrax-vox-$VERSION.apk"
+          (cd dist && sha256sum "retrobrax-vox-$VERSION.apk" > "retrobrax-vox-$VERSION.apk.sha256")
+          cat dist/*.sha256 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: [version, build]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Download the APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk
+          path: dist/
+
+      - name: Tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          PREV=$(git describe --tags --abbrev=0 --match 'v*' "$SHA" 2>/dev/null || true)
+          if [ -z "$PREV" ]; then RANGE="$SHA"; else RANGE="$PREV..$SHA"; fi
+          FORMAT="- %s ([%h]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/%H))"
+          NOTES=$(git log --no-merges --pretty=format:"$FORMAT" "$RANGE")
+          gh release create "$TAG" --target "$SHA" --title "v$VERSION" \
+            --notes "$(printf 'Install: download the APK on the head unit and open it (allow unknown sources), or `adb install -r`.\nChecksum: the .sha256 file next to it.\n\n%s\n' "$NOTES")" \
+            dist/*
+          echo "Released $TAG" | tee -a "$GITHUB_STEP_SUMMARY"

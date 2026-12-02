@@ -1,0 +1,56 @@
+# Security and privacy
+
+Living doc: what the app handles, why it asks for each permission, and how the
+build is protected.
+
+---
+
+## Data
+
+- **Audio never leaves the unit.** Speech is recognized on the device by
+  Vosk; nothing is recorded to storage. The app has no INTERNET permission
+  today: a network feature added later must add it on purpose and be recorded
+  here.
+- **Stored:** settings in app-private SharedPreferences (language, home and
+  work addresses, toggles). Backups are off (`allowBackup="false"`,
+  `fullBackupContent="false"`, `dataExtractionRules` excluding everything for
+  cloud backup and device transfer).
+- **Logs:** the recognized text and the parsed command are logged at INFO
+  (`VoiceService`) for diagnosis over ADB. They can contain a destination or
+  a contact name; logcat is readable only by ADB or system apps.
+- **Discovery output** (`scripts/adb-discovery.sh`) masks MAC addresses,
+  serial numbers, long numbers and Wi-Fi names, and goes to the git-ignored
+  `discovery/`. Read it before sharing.
+
+## Permissions
+
+| Permission | Why |
+| --- | --- |
+| `RECORD_AUDIO` | Wake word and commands |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` | Listen while other apps are in front |
+| `POST_NOTIFICATIONS` | The service's ongoing notification (Android 13+) |
+| `RECEIVE_BOOT_COMPLETED` | Start with the unit (setting) |
+| `SYSTEM_ALERT_WINDOW` | Granted by the user; lets Android 10+ open Waze / Spotify from the background. No overlay is ever drawn |
+
+`<queries>` names only what `ActionExecutor` and `Speaker` look for: Waze,
+Google Maps, Spotify, launcher activities (open app by name), `geo:` viewers,
+play-from-search, and TTS engines. No `QUERY_ALL_PACKAGES`.
+
+Exported components: `MainActivity` and `ListenNowActivity` (launcher /
+voice-command entries; they start listening, nothing else), `BootReceiver`
+(acts only on boot and package-replaced broadcasts). `VoiceService` is not
+exported.
+
+## Supply chain
+
+- Gradle distribution pinned by sha256; `gradle-wrapper.jar` matches Gradle's
+  published checksum, and `setup-gradle` validates it in CI.
+- Plugins and libraries at exact versions; Dependabot proposes updates after
+  a 3-day cooldown; nothing new runs in CI until the owner starts it.
+- GitHub Actions pinned by commit SHA; gitleaks pinned by version and sha256,
+  scanning the whole history on every PR and release.
+- Speech models downloaded by sha256 (`scripts/models.txt`), never committed.
+- Release APKs are signed with one key whose certificate fingerprint the
+  release workflow checks; each release publishes the APK's sha256.
+- The job holding the signing key has read-only repository access and writes
+  no Gradle cache; only `publish` can write (the tag and the Release).

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Installed by scripts/install-hooks.sh. Subject must be `type(scope): what`.
+exec "$(git rev-parse --show-toplevel)/scripts/check-subjects.sh" --file "$1"

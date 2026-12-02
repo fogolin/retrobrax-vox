@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Tests for the CI and release scripts. Offline, no install beyond bash, git
+# and python3. Run by verify.yml and scripts/ci-local.sh.
+set -uo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+s="$root/scripts"
+pass=0
+fail=0
+
+ok() {   # ok <name> <command...>: expects exit 0
+  local name="$1"; shift
+  if "$@" >/dev/null 2>&1; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL (expected success): $name"; fi
+}
+ko() {   # ko <name> <command...>: expects a non-zero exit
+  local name="$1"; shift
+  if "$@" >/dev/null 2>&1; then fail=$((fail + 1)); echo "FAIL (expected failure): $name"; else pass=$((pass + 1)); fi
+}
+eq() {   # eq <name> <expected> <actual>
+  if [[ "$2" == "$3" ]]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1: expected [$2], got [$3]"; fi
+}
+
+# --- check-subjects.sh --------------------------------------------------------
+ok "plain type" "$s/check-subjects.sh" "feat: wake word"
+ok "type with scope" "$s/check-subjects.sh" "fix(nlu): parse cento e vinte"
+ok "breaking" "$s/check-subjects.sh" "feat(release)!: new signing key"
+ok "merge subject" "$s/check-subjects.sh" "Merge branch 'main' into x"
+ko "no type" "$s/check-subjects.sh" "Add wake word"
+ko "unknown type" "$s/check-subjects.sh" "feature: wake word"
+ko "uppercase scope" "$s/check-subjects.sh" "fix(NLU): x"
+ko "no space" "$s/check-subjects.sh" "fix:x"
+ko "too long" "$s/check-subjects.sh" "fix: $(printf 'x%.0s' {1..100})"
+ok "stdin, all good" bash -c "printf 'feat: a\nfix(b): c\n' | '$s/check-subjects.sh'"
+ko "stdin, one bad" bash -c "printf 'feat: a\nbad subject\n' | '$s/check-subjects.sh'"
+msg=$(mktemp)
+printf '# comment\n\ndocs(readme): first run\n\nbody\n' > "$msg"
+ok "--file skips comments and blank lines" "$s/check-subjects.sh" --file "$msg"
+printf 'oops\n' > "$msg"
+ko "--file bad" "$s/check-subjects.sh" --file "$msg"
+rm -f "$msg"
+
+# --- ci-changes.sh ------------------------------------------------------------
+eq "docs only" "code=false" "$(printf 'docs/HISTORY.md\nREADME.md\n' | "$s/ci-changes.sh")"
+eq "code" "code=true" "$(printf 'README.md\napp/build.gradle.kts\n' | "$s/ci-changes.sh")"
+eq "workflow is code" "code=true" "$(printf '.github/workflows/ci.yml\n' | "$s/ci-changes.sh")"
+eq "nothing" "code=false" "$(printf '' | "$s/ci-changes.sh")"
+eq "--all" "code=true" "$("$s/ci-changes.sh" --all)"
+
+# --- release-plan.sh ----------------------------------------------------------
+repo=$(mktemp -d)
+(
+  cd "$repo" || exit 1
+  git init -q -b main
+  git config user.email t@example.invalid
+  git config user.name test
+  printf 'versionName=0.0.0\n' > version.properties
+  git add . && git commit -qm "chore: start"
+) || { echo "FAIL: temp repo"; exit 1; }
+plan() { (cd "$repo" && "$s/release-plan.sh" "$@"); }
+first=$(git -C "$repo" rev-parse HEAD)
+
+eq "0.0.0 never" "release=false" "$(plan --github --branch main | head -1)"
+printf 'versionName=0.1.0\n' > "$repo/version.properties"
+git -C "$repo" commit -qam "chore(release): 0.1.0"
+eq "bumped on main" "release=true" "$(plan --github --branch main --before "$first" | head -1)"
+eq "version" "version=0.1.0" "$(plan --github --branch main | sed -n 2p)"
+eq "tag" "tag=v0.1.0" "$(plan --github --branch main | sed -n 3p)"
+eq "not main" "release=false" "$(plan --github --branch feature | head -1)"
+second=$(git -C "$repo" rev-parse HEAD)
+echo "# note" >> "$repo/version.properties"
+git -C "$repo" commit -qam "docs: note"
+eq "push without a version change" "release=false" "$(plan --github --branch main --before "$second" | head -1)"
+eq "manual run (no --before)" "release=true" "$(plan --github --branch main | head -1)"
+git -C "$repo" tag v0.1.0
+eq "already tagged" "release=false" "$(plan --github --branch main | head -1)"
+printf 'versionName=1.2\n' > "$repo/version.properties"
+ko "bad version" plan --branch main
+rm -rf "$repo"
+
+# --- check-vocab.py (a synthetic OpenFst symbol table) -------------------------
+model=$(mktemp -d)
+mkdir -p "$model/graph"
+python3 -I - "$model/graph/Gr.fst" <<'EOF'
+import struct, sys
+words = ["<eps>", "ei", "vox", "música"]
+out = b"junk" + struct.pack("<i", 2125658996)
+name = b"words.txt"
+out += struct.pack("<i", len(name)) + name + struct.pack("<q", len(words)) + struct.pack("<q", len(words))
+for i, w in enumerate(words):
+    b = w.encode()
+    out += struct.pack("<i", len(b)) + b + struct.pack("<q", i)
+open(sys.argv[1], "wb").write(out)
+EOF
+ok "vocab has words" python3 -I "$s/check-vocab.py" "$model" ei vox música
+ko "vocab missing word" python3 -I "$s/check-vocab.py" "$model" hey vox
+ko "no model" python3 -I "$s/check-vocab.py" "$model/nope" vox
+rm -rf "$model"
+
+echo "scripts: $pass passed, $fail failed"
+[[ "$fail" == 0 ]]

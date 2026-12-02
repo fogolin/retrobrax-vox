@@ -1,0 +1,12 @@
+# Vosk models, one per language pack (LanguagePack.id). Read by
+# scripts/fetch-models.sh and by LanguagesTest.
+#
+# sha256: of the zip at https://alphacephei.com/vosk/models/<model>.zip, taken
+# 2026-12-02 after checking the md5 alphacephei publishes (model-list.json).
+# wake-words: every word the pack's wakePhrases use. fetch-models.sh checks each
+# is in the model's vocabulary (a Vosk grammar silently drops unknown words);
+# LanguagesTest checks the Kotlin phrases use only these.
+#
+# id    model                         sha256                                                            wake-words
+pt-BR   vosk-model-small-pt-0.3       6e1ce909032e1afa7a88e68a3d628ecafff302bdf195befab308826c395e93b7  ei,hei,ok,vox
+en-US   vosk-model-small-en-us-0.15   30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498  hey,ok,okay,vox

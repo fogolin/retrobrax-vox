@@ -1,0 +1,50 @@
+name: Subjects
+
+# Checks the pull request's title and every commit subject in it against
+# `type(scope): what` (scripts/check-subjects.sh). docs/operations/TESTING.md
+# "Commit subjects".
+#
+# Its own workflow, not a job in ci.yml: it also runs when the title is edited,
+# which must not re-run the suite. Takes seconds. Like ci.yml it runs when a PR
+# is opened ready or marked ready; a draft runs nothing, and neither does
+# anything Dependabot itself triggers.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: subjects-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  subjects:
+    if: ${{ !github.event.pull_request.draft && github.triggering_actor != 'dependabot[bot]' }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pull request title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/check-subjects.sh "$TITLE"
+
+      - name: Commit subjects
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/commits" \
+            --jq '.[] | select(.parents | length == 1) | .commit.message | split("\n")[0]' \
+            | scripts/check-subjects.sh
