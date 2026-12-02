@@ -32,6 +32,9 @@ English, with room for more languages and for optional online features later.
 - Commands: navigation (Waze / Google Maps, saved home and work), media keys,
   Spotify search, volume (up, down, mute, percent), open app by name. Calls
   stubbed until head-unit discovery.
+- HEAD_UNIT.md "First session in the car": the ADB commands in order
+  (discovery before install, permissions granted over ADB, the app's log).
+  2026-12-02.
 - Fixes over the scaffold: `<queries>` for Android 11+ package visibility
   (including the TTS engine), launching the matched activity rather than the
   package default, telling the driver when background starts are blocked,

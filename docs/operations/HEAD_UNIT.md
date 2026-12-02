@@ -53,6 +53,58 @@ Record answers here, with the discovery date, as they come in.
 7. Add the app to the unit's auto-start / "keep alive" list if the vendor
    launcher has one; some units kill background services on sleep.
 
+## First session in the car
+
+The commands for the first visit, in order. Bring the laptop with the repo and
+`adb`, and a Wi-Fi the unit and laptop share (a phone hotspot works).
+
+Build the APK beforehand, on `main`:
+
+```sh
+scripts/fetch-models.sh && ./gradlew assembleDebug
+# app/build/outputs/apk/debug/app-debug.apk (~155 MB with pt-BR and en-US)
+```
+
+Then, at the unit:
+
+```sh
+# 1. Connect (see "ADB" above).
+adb connect <unit-ip>:5555
+adb devices                     # the unit listed as "device"
+
+# 2. Discovery before installing: the app registers VOICE_COMMAND, so this is
+#    the only chance to see which app answers the voice key on a stock unit.
+scripts/adb-discovery.sh --keys # press the steering-wheel voice key during the 15 s
+
+# 3. Install, and grant from here what "First run" grants by hand.
+pkg=com.retrobrax.vox.debug     # the debug build; com.retrobrax.vox for a release
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell pm grant $pkg android.permission.RECORD_AUDIO
+adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS   # Android 13; an error before it is fine
+adb shell appops set $pkg SYSTEM_ALERT_WINDOW allow             # "apps em segundo plano", even with no screen for it
+adb shell am start -n $pkg/com.retrobrax.vox.ui.MainActivity
+
+# 4. In a second terminal, keep the app's log open while testing.
+adb logcat -s VoiceService VoiceEngine ModelStore Speaker ActionExecutor BootReceiver MainActivity AndroidRuntime:E
+```
+
+5. In the app: language, home and work, **Salvar e reiniciar** ("First run"
+   steps 4–7 still apply: steering-wheel mapping, TTS voice, auto-start).
+6. Go through the checklist in
+   [TESTING.md](TESTING.md#on-the-head-unit), noting each result.
+7. Before leaving, keep the log with the discovery output. It holds what was
+   said (destinations, names), so it stays in the git-ignored `discovery/`:
+
+   ```sh
+   adb logcat -d -s VoiceService VoiceEngine ModelStore Speaker ActionExecutor BootReceiver MainActivity AndroidRuntime:E > discovery/first-session-logcat.txt
+   ```
+
+Afterwards: answers go in "What we know about the unit" below, checklist
+results in the first-run issue
+([#10](https://github.com/fogolin/retrobrax-vox/issues/10)), and the
+discovery file is shared only after reading it. To remove the app:
+`adb uninstall com.retrobrax.vox.debug`.
+
 ## What we know about the unit
 
 Nothing measured yet: fill in from the first discovery run.
