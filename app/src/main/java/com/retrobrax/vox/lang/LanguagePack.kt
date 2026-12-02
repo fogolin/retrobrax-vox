@@ -55,14 +55,19 @@ interface Phrases {
 object Languages {
     val PT_BR: LanguagePack = PtBr
     val EN_US: LanguagePack = EnUs
+    val ES_419: LanguagePack = Es419
 
     /** Order matters to the all-language parser (tests): first match wins. */
-    val all: List<LanguagePack> = listOf(PT_BR, EN_US)
+    val all: List<LanguagePack> = listOf(PT_BR, EN_US, ES_419)
 
     fun byId(id: String?): LanguagePack = all.firstOrNull { it.id == id } ?: PT_BR
 
-    /** The pack for a device locale: Portuguese for any "pt", else English. */
-    fun forLocale(locale: Locale): LanguagePack = if (locale.language == "pt") PT_BR else EN_US
+    /** The pack for a device locale: Portuguese for any "pt", Spanish for any "es", else English. */
+    fun forLocale(locale: Locale): LanguagePack = when (locale.language) {
+        "pt" -> PT_BR
+        "es" -> ES_419
+        else -> EN_US
+    }
 
     val appAliases: Map<String, String> = all.fold(emptyMap()) { acc, pack -> acc + pack.appAliases }
 }

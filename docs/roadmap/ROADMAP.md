@@ -34,8 +34,9 @@ passes, then release `0.1.0`.
 - Per-language APKs (one model each, ~45 MB) or downloadable models.
 - Google Play: Android App Bundle with model asset packs; store listing in
   pt-BR and English.
-- More languages (Spanish is the obvious next for Latin America); each is a
-  pack ([ARCHITECTURE.md](../ARCHITECTURE.md#adding-a-language)).
+- More languages; each is a pack
+  ([ARCHITECTURE.md](../ARCHITECTURE.md#adding-a-language)). Latin American
+  Spanish (es-419) done 2026-12-02; it needs its own on-unit run.
 
 ## M5 — Online and paid (optional)
 

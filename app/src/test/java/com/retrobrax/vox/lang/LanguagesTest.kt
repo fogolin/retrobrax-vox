@@ -23,6 +23,9 @@ class LanguagesTest {
         assertEquals(Languages.PT_BR, Languages.byId(null))
         assertEquals(Languages.PT_BR, Languages.forLocale(Locale.forLanguageTag("pt-PT")))
         assertEquals(Languages.EN_US, Languages.forLocale(Locale.GERMANY))
+        assertEquals(Languages.ES_419, Languages.byId("es-419"))
+        assertEquals(Languages.ES_419, Languages.forLocale(Locale.forLanguageTag("es-MX")))
+        assertEquals(Languages.ES_419, Languages.forLocale(Locale.forLanguageTag("es-ES")))
     }
 
     @Test fun every_phrase_is_written() {

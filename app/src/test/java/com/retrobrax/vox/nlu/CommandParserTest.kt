@@ -99,11 +99,75 @@ class CommandParserTest {
         assertEquals(Command.OpenApp("spotify"), p("open the Spotify app"))
     }
 
+    /** Spanish on its own parser: with every language, Portuguese rules would catch some phrases first. */
+    private val es = CommandParser(listOf(com.retrobrax.vox.lang.Languages.ES_419))
+    private fun e(s: String) = es.parse(s)
+
+    @Test fun navigation_es() {
+        assertEquals(Command.Navigate("aeropuerto"), e("Llévame al aeropuerto"))
+        assertEquals(Command.Navigate("farmacia más cercana"), e("navega hasta la farmacia más cercana"))
+        assertEquals(Command.Navigate("ciudad de méxico"), e("quiero ir a Ciudad de México"))
+        assertEquals(Command.NavigateSaved(SavedPlace.HOME), e("llévame a casa"))
+        assertEquals(Command.NavigateSaved(SavedPlace.HOME), e("me puedes llevar a mi casa por favor"))
+        assertEquals(Command.NavigateSaved(SavedPlace.WORK), e("vamos al trabajo"))
+        assertEquals(Command.NavigateSaved(SavedPlace.WORK), e("regresa a la oficina"))
+    }
+
+    @Test fun media_es() {
+        assertEquals(Command.Pause, e("pausa"))
+        assertEquals(Command.Pause, e("detén la música"))
+        assertEquals(Command.Play, e("continúa"))
+        assertEquals(Command.Play, e("pon música"))
+        assertEquals(Command.Play, e("dale play"))
+        assertEquals(Command.Next, e("siguiente canción"))
+        assertEquals(Command.Next, e("pasa a la siguiente"))
+        assertEquals(Command.Next, e("salta esta canción"))
+        assertEquals(Command.Previous, e("canción anterior"))
+        assertEquals(Command.Previous, e("pon la anterior"))
+        assertEquals(Command.Previous, e("regresa la canción"))
+        assertEquals(Command.Previous, e("atrás"))
+        assertEquals(Command.PlaySearch("maná"), e("pon a Maná"))
+        assertEquals(Command.PlaySearch("jazz"), e("pon algo de jazz"))
+        assertEquals(Command.PlaySearch("soda stereo"), e("quiero escuchar Soda Stereo en Spotify"))
+        assertEquals(Command.PlaySearch("juanes"), e("reproduce canciones de Juanes"))
+    }
+
+    @Test fun volume_es() {
+        assertEquals(Command.VolumeUp, e("sube el volumen"))
+        assertEquals(Command.VolumeUp, e("súbele"))
+        assertEquals(Command.VolumeUp, e("más fuerte"))
+        assertEquals(Command.VolumeDown, e("baja el volumen un poco"))
+        assertEquals(Command.VolumeDown, e("bájale"))
+        assertEquals(Command.VolumeDown, e("más bajo"))
+        assertEquals(Command.Mute, e("silencio"))
+        assertEquals(Command.Mute, e("quita el sonido"))
+        assertEquals(Command.VolumeSet(50), e("volumen al cincuenta"))
+        assertEquals(Command.VolumeSet(25), e("pon el volumen en veinticinco"))
+        assertEquals(Command.VolumeSet(35), e("volumen treinta y cinco por ciento"))
+        assertEquals(Command.VolumeSet(100), e("sube el volumen al máximo"))
+        assertEquals(Command.VolumeSet(0), e("volumen al mínimo"))
+        assertEquals(Command.Unknown("volumen quizás"), e("volumen quizás"))
+    }
+
+    @Test fun calls_apps_and_cancel_es() {
+        assertEquals(Command.Call("mamá"), e("llama a mamá"))
+        assertEquals(Command.Call("juan"), e("llámale a Juan"))
+        assertEquals(Command.OpenApp("waze"), e("abre Waze"))
+        assertEquals(Command.OpenApp("spotify"), e("abre la aplicación de Spotify"))
+        assertEquals(Command.OpenApp("cámara"), e("abre la cámara"))
+        assertEquals(Command.Cancel, e("cancela"))
+        assertEquals(Command.Cancel, e("olvídalo"))
+        assertEquals(Command.Pause, e("oye vox pausa"))
+        assertEquals(Command.Next, e("hey vox siguiente por favor"))
+        assertEquals(Command.Unknown("qué hora es"), e("qué hora es"))
+    }
+
     @Test fun one_language_at_run_time() {
         val pt = CommandParser(listOf(com.retrobrax.vox.lang.Languages.PT_BR))
         val en = CommandParser(listOf(com.retrobrax.vox.lang.Languages.EN_US))
         assertEquals(Command.Unknown("take me home"), pt.parse("take me home"))
         assertEquals(Command.Unknown("me leva pra casa"), en.parse("me leva pra casa"))
         assertEquals(Command.NavigateSaved(SavedPlace.HOME), en.parse("take me home"))
+        assertEquals(Command.Unknown("take me home"), es.parse("take me home"))
     }
 }

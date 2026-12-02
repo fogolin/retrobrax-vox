@@ -29,6 +29,10 @@ English, with room for more languages and for optional online features later.
   "ei vox" / "hei vox" / "ok vox" because the pt model has no "hey".
 - Language packs (`LanguagePack`: pt-BR, en-US) with rules, numbers, app
   aliases and spoken replies; parser slots keep accents for replies.
+- Latin American Spanish (`es-419`): wake phrases "oye vox" / "hey vox" /
+  "ok vox", every M1 command, Spanish UI (`values-es`); a Spanish device
+  locale picks it by default. Model `vosk-model-small-es-0.42` (Apache-2.0)
+  adds ~40 MB to the release APK. Not yet tried on the unit. 2026-12-02.
 - Commands: navigation (Waze / Google Maps, saved home and work), media keys,
   Spotify search, volume (up, down, mute, percent), open app by name. Calls
   stubbed until head-unit discovery.
