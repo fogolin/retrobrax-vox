@@ -51,6 +51,10 @@ English, with room for more languages and for optional online features later.
   every dependency. 2026-12-02.
 - Release workflow: version bump on main → verify → signed APK with the
   pinned certificate → tag + GitHub Release with the APK and its sha256.
+- GitHub issues for the roadmap milestones (M1–M5, #13–#17) and for each
+  owner item in TODO.md (#5–#12, `owner-decision`); the docs link them.
+  Labels `dependencies`, `security` and `owner-decision` created
+  (Dependabot labels its PRs `dependencies`). 2026-12-02.
 - First drive (2026-12-02): it barely woke to "ei vox" without shouting, and
   misheard commands ("abre o Google Maps" → "abriu", "abreu"; Waze and Spotify
   never understood). `scripts/listen-bench.py` (a Piper pt-BR voice through
