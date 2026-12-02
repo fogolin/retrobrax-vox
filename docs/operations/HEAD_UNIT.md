@@ -61,8 +61,9 @@ The commands for the first visit, in order. Bring the laptop with the repo and
 Build the APK beforehand, on `main`:
 
 ```sh
-scripts/fetch-models.sh && ./gradlew assembleDebug
-# app/build/outputs/apk/debug/app-debug.apk (~155 MB with pt-BR and en-US)
+scripts/fetch-models.sh && ./gradlew clean assembleDebug
+# app/build/outputs/apk/debug/app-debug.apk (~115 MB with pt-BR and en-US).
+# "clean": debug builds patch the APK in place and keep the space of removed files.
 ```
 
 Then, at the unit:
