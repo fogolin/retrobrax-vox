@@ -43,3 +43,7 @@ English, with room for more languages and for optional online features later.
   Dependabot with a 3-day cooldown, SHA-pinned actions.
 - Release workflow: version bump on main → verify → signed APK with the
   pinned certificate → tag + GitHub Release with the APK and its sha256.
+- GitHub issues for the roadmap milestones (M1–M5, #13–#17) and for each
+  owner item in TODO.md (#5–#12, `owner-decision`); the docs link them.
+  Labels `dependencies`, `security` and `owner-decision` created
+  (Dependabot labels its PRs `dependencies`). 2026-12-02.
