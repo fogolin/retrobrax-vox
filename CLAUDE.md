@@ -89,7 +89,9 @@ run on the head unit.
   `BootReceiver` logs and gives up there. The owner's unit is Android 10
   (API 29) whatever About says, so it works there.
 - The owner's unit hides developer options, but its firmware runs a root
-  `adbd` on Wi-Fi port 9876 with no prompt: `adb connect <ip>:9876`. Its
+  `adbd` on Wi-Fi port 9876 with no prompt: `adb connect <ip>:9876`. On
+  2026-12-03 it answered only after factory code `77889912`, which also puts
+  USB in device mode (FINDINGS "USB mode" restores it with ADB kept). Its
   firmware locks Android's volume calls for apps (the real volume is the
   MCU's, `mcu_service`) and tunes the radio by broadcast; `QfHeadUnit` uses
   both. Its Bluetooth calls (external module) leave Android's audio mode

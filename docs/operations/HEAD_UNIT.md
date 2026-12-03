@@ -19,7 +19,9 @@ on Wi-Fi, **port 9876, as root, with no authorization prompt**. XDA's QF001
 threads report it, and the unit's own build says so (`QF001.20261016.192119`,
 read 2026-12-02): `service.adb.tcp.port=9876` ("qf patch, enable wireless adb
 port"), `ro.secure=0`, `ro.adb.secure=0`, `ro.debuggable=1`,
-`persist.sys.usb.config=adb`. Not yet tried from a computer.
+`persist.sys.usb.config=adb`. Tried on 2026-12-03: the port refused until
+factory code `77889912` (step 4), then it connected as root with no prompt
+([FINDINGS.md](../FINDINGS.md#adb)).
 
 1. Put the unit and the computer on the same Wi-Fi: your own phone hotspot.
 2. The unit's IP: Settings → Wi-Fi → the connected network's details.
@@ -28,7 +30,12 @@ port"), `ro.secure=0`, `ro.adb.secure=0`, `ro.debuggable=1`,
    that turn ADB on (`77889912`, which also switches the USB port to device
    mode; `99887712` undoes it) or show developer options (`114477`). See
    [FINDINGS.md](../FINDINGS.md#factory-codes) first: some codes erase the
-   unit or flash the MCU.
+   unit or flash the MCU. On the owner's unit `77889912` was needed, and the
+   unit restarts after it.
+5. Device mode hides USB sticks and dongles. To get them back and keep ADB,
+   write `host` to the USB mode file ([FINDINGS.md](../FINDINGS.md#usb-mode)).
+   During wireless Android Auto the phone leaves its hotspot for the unit's
+   own Wi-Fi, so ADB from a computer on the hotspot drops until it's over.
 
 Root ADB without pairing means **anyone on the same Wi-Fi can take over the
 unit**, and whatever it reaches (the MCU, the CAN box). Keep the unit on your
@@ -154,7 +161,7 @@ firmware (2026-12-02, [FINDINGS.md](../FINDINGS.md)):
 | Firmware | `QF001.20261016.192119` (Yihangda QF); the same build is on XDA |
 | MCU | `QF05.V02.11.20250311.004121.05`: XDA's `QF05-11.3.2025-BU32107,TEF6686(NXP)-004121`, i.e. a ROHM BU32107 audio processor and an NXP TEF6686 tuner behind the MCU. Don't change it ([FINDINGS.md](../FINDINGS.md#firmware-updates)) |
 | Screen | 1024×600, landscape, density 160 (1024×600 dp) |
-| Developer options / ADB menus | Hidden; ADB runs anyway on Wi-Fi port 9876 ([ADB](#adb)) |
+| Developer options / ADB menus | Hidden; ADB on Wi-Fi port 9876 once factory code `77889912` has turned it on ([ADB](#adb)) |
 | Install from unknown sources | On (factory setting #28) |
 | Steering-wheel keys | CAN box setting `[Simple]-[Toyota]-[Fortuner]-[15-Newest]`; without a decoder box they are learned in factory setting #2 |
 

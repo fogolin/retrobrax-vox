@@ -32,7 +32,8 @@ the matching doc.
    checklist ([operations/TESTING.md](operations/TESTING.md#on-the-head-unit)),
    and run `scripts/adb-discovery.sh --keys` once ADB connects (QF001:
    `adb connect <ip>:9876`, [operations/HEAD_UNIT.md](operations/HEAD_UNIT.md#adb)). Share the
-   output (read it first).
+   output (read it first). ADB works on the unit since 2026-12-03 (it took
+   factory code `77889912`).
 7. **Repository settings** (when pushing): Actions enabled, Dependabot alerts
    and security updates on, labels `enhancement`, `bug`, `documentation`,
    `security`, `dependencies`, `owner-decision`.
