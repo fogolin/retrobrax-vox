@@ -7,8 +7,9 @@ When the user says to remember something, add it here.
 ## What this is
 
 **Retrobrax Vox**: an offline-first voice assistant for Android head units
-(built against a UIS7862 unit), replacing paid closed ones like Toppal Voice.
-"Hey Vox" (pt-BR: "ei vox") → offline speech-to-text (Vosk) → deterministic
+(built against the owner's UIS7862S unit: QF001 firmware, Android 10 that
+shows itself as 14), replacing paid closed ones like Toppal Voice.
+"Hey Vox" (pt-BR: "oi vox") → offline speech-to-text (Vosk) → deterministic
 per-language rules → Android intents → spoken reply (system TTS). pt-BR and
 en-US today, built to take more languages. Online / paid features (an LLM
 fallback) come later through one interface and never block the offline path.
@@ -61,6 +62,7 @@ run on the head unit.
 `scripts/ci-local.sh` (everything CI runs) · `./gradlew testDebugUnitTest` ·
 `./gradlew koverVerifyDebug` · `./gradlew lintDebug` · `./gradlew assembleDebug` ·
 `scripts/fetch-models.sh [id]` · `scripts/test-scripts.sh` ·
+`scripts/listen-bench.py` ·
 `scripts/adb-discovery.sh [--keys]` · `scripts/release-plan.sh` ·
 `scripts/install-hooks.sh`.
 
@@ -69,13 +71,28 @@ run on the head unit.
 - Local builds need a full JDK 17+ (`javac`); on this machine the system Java
   is a JRE, use `JAVA_HOME=~/.jdks/jbr-21.0.11`. `local.properties` points at
   `~/Android/Sdk` (compileSdk 36 is installed there).
-- The pt small model has no "hey": its wake phrases are "ei vox", "hei vox",
-  "ok vox". "vox" is in both vocabularies (checked 2026-12-02).
+- The pt small model has no "hey": its wake phrases are "oi vox", "ok vox",
+  "ei vox", "hei vox". "ei" is mostly swallowed by the grammar recognizer
+  ("vox" alone comes out); "oi"/"ok" trigger reliably (listening bench,
+  2026-12-02). "vox" is in both vocabularies.
+- The small pt model has no "waze", "spotify", "deezer": it writes "quase",
+  "suporte", "dizer", and "abre o" as "abril"/"abreu". `PtBr` rules and
+  aliases take these; `scripts/listen-bench.py` replays audio (synthetic or
+  the app's diagnostic recordings) through both recognizers on a PC.
 - `FOREGROUND_SERVICE_TYPE_MICROPHONE` is API 30: on Android 10 units the
   service starts with type 0 (lint `InlinedApi` caught it).
 - Utterance slots keep accents ("legião urbana") for replies; rules match
   folded text. `Utterance` keeps both forms index-aligned.
 - Vosk small models aren't in the repo (~120 MB): without
   `scripts/fetch-models.sh` the app builds and says the model is missing.
-- Android 14+ won't start a microphone service from BOOT_COMPLETED; the UIS7862
-  units run 10–13, where it works. `BootReceiver` logs and gives up on 14+.
+- Android 14+ won't start a microphone service from BOOT_COMPLETED;
+  `BootReceiver` logs and gives up there. The owner's unit is Android 10
+  (API 29) whatever About says, so it works there.
+- The owner's unit hides developer options, but its firmware runs a root
+  `adbd` on Wi-Fi port 9876 with no prompt: `adb connect <ip>:9876`. Its
+  firmware locks Android's volume calls for apps (the real volume is the
+  MCU's, `mcu_service`) and tunes the radio by broadcast; `QfHeadUnit` uses
+  both. Its Bluetooth calls (external module) leave Android's audio mode
+  normal: `VoiceService` pauses on the vendor's `PHONE_CALL_START` / `END`.
+  Firmware facts live in [docs/FINDINGS.md](docs/FINDINGS.md), shared with
+  the manual project.

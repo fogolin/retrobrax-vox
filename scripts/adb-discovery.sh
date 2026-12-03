@@ -5,7 +5,7 @@
 # calls, radio, volume and the steering-wheel voice key, and how the mic and
 # audio are routed. It changes nothing on the unit.
 #
-#   adb connect <unit-ip>:5555        (or USB, if the unit offers it)
+#   adb connect <unit-ip>:<port>      (QF001: 9876; docs/operations/HEAD_UNIT.md)
 #   scripts/adb-discovery.sh [-s <serial>] [--keys]
 #
 # --keys also records 15 s of raw input events: press the steering-wheel voice
@@ -27,7 +27,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 command -v adb >/dev/null || { echo "error: adb not found (Android SDK platform-tools)" >&2; exit 1; }
-adb "${adb_args[@]}" get-state >/dev/null 2>&1 || { echo "error: no device. adb connect <ip>:5555 first." >&2; exit 1; }
+adb "${adb_args[@]}" get-state >/dev/null 2>&1 || { echo "error: no device. adb connect <ip>:<port> first (docs/operations/HEAD_UNIT.md)." >&2; exit 1; }
 
 sh_() { adb "${adb_args[@]}" shell "$@" 2>&1 | tr -d '\r' || true; }
 

@@ -19,6 +19,9 @@ object AssistantState {
         val lastCommand: String = "",
         /** No text-to-speech voice for the language: replies are silent. */
         val voiceMissing: Boolean = false,
+        /** The mic's recent peak in dBFS, before the gain; and the gain applied. */
+        val micPeakDb: Float = -90f,
+        val micGain: Float = 1f,
     )
 
     private val _state = MutableStateFlow(State())
