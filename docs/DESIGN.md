@@ -89,6 +89,8 @@ in `fogolin/android-auto`).
 
 - The rail has only the brand and the lit Settings icon: Vox has one screen. The
   reference's other two icons are features that don't exist.
+- Settings sits at the rail's foot, as in SW4 Companion, not under the brand
+  (owner, 2026-12-26).
 - The state's line has the lamp and what Vox is doing ("Say "oi vox""), instead
   of "Active" and a second line.
 - What is missing (a permission, a voice) shows only while it is missing,
