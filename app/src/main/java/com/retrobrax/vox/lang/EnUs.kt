@@ -3,6 +3,7 @@
 package com.retrobrax.vox.lang
 
 import com.retrobrax.vox.nlu.Command
+import com.retrobrax.vox.nlu.MusicApp
 import com.retrobrax.vox.nlu.NumberWords
 import com.retrobrax.vox.nlu.RuleSet
 import com.retrobrax.vox.nlu.SavedPlace
@@ -35,6 +36,7 @@ internal object EnUs : LanguagePack {
     )
 
     private const val NAV_VERB = "(?:navigate|take me|bring me|get me|drive|go|head|route|directions|get directions)"
+    private const val PLAY_ANYTHING = "(?:play|resume|continue|unpause)(?: (?:the )?(?:music|song|it))?"
     private const val RADIO_START =
         "(?:(?:turn on|switch on|put on|play|open|tune|tune in|switch|change)(?: (?:to|in to|into))?(?: (?:the|my))? )?"
 
@@ -68,11 +70,12 @@ internal object EnUs : LanguagePack {
             pattern("$RADIO_START(?:radio|fm)(?: (?:station|fm))?(?: (?:to|at|on))? (?<freq>.+)") { s -> radio(s.folded("freq")) },
             phrases(Command.Radio(null), "$RADIO_START(?:radio|fm)(?: on)?", "turn the radio on"),
             pattern("(?:tune(?: in)?(?: to)? |fm )?(?<freq>.+ (?:point|dot) .+)") { s -> radio(s.folded("freq")) },
-            phrases(Command.Play, "(?:play|resume|continue|unpause)(?: (?:the )?(?:music|song|it))?"),
+            phrases(Command.Play, PLAY_ANYTHING),
+            phrases(Command.PlaySearch("", MusicApp.SPOTIFY), "$PLAY_ANYTHING on spotify"),
             pattern(
                 "(?:play|put on|listen to|i want to hear)(?: (?:some|the|a|an|me|music by|songs by|something by))*" +
-                    " (?<query>.+?)(?: on spotify)?",
-            ) { s -> Command.PlaySearch(s.text("query")) },
+                    " (?<query>.+?)(?<spotify> on spotify)?",
+            ) { s -> Command.PlaySearch(s.text("query"), MusicApp.SPOTIFY.takeIf { s.folded("spotify").isNotEmpty() }) },
             pattern("$NAV_VERB(?: back)?(?: (?:to|towards))?(?: (?:my|the))? (?<place>home|house|work|office|job)") { s ->
                 Command.NavigateSaved(if (s.folded("place") in setOf("home", "house")) SavedPlace.HOME else SavedPlace.WORK)
             },
@@ -114,6 +117,8 @@ internal object EnUs : LanguagePack {
         }
         override fun playing(query: String) = "Playing $query."
         override fun noMusicApp() = "I couldn't find a music app."
+        override fun notInLibrary(query: String) = "I couldn't find $query in this unit's music."
+        override fun musicAppUnavailable(name: String) = "$name isn't installed, or it's turned off."
         override fun volume(percent: Int) = "Volume at $percent percent."
         override fun appNotFound(name: String) = "I couldn't find an app called $name."
         override fun opening(name: String) = "Opening $name."

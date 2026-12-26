@@ -22,8 +22,13 @@ import com.retrobrax.vox.lang.LanguagePack
 import com.retrobrax.vox.nlu.AppMatcher
 import com.retrobrax.vox.nlu.Command
 import com.retrobrax.vox.nlu.CommandExecutor
+import com.retrobrax.vox.nlu.MusicApp
+import com.retrobrax.vox.nlu.MusicMatcher
 import com.retrobrax.vox.nlu.SavedPlace
 import com.retrobrax.vox.service.AssistantState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
@@ -45,7 +50,7 @@ class ActionExecutor(
     /** The QF firmware's MCU volume (docs/FINDINGS.md); null on other units. */
     private val mcu by lazy { QfHeadUnit.mcuVolume(context) }
 
-    override fun execute(command: Command): String? = try {
+    override suspend fun execute(command: Command): String? = try {
         when (command) {
             is Command.Navigate -> navigate(command.destination)
             is Command.NavigateSaved -> navigateSaved(command.place)
@@ -54,7 +59,7 @@ class ActionExecutor(
             Command.Pause -> mediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
             Command.Next -> mediaKey(KeyEvent.KEYCODE_MEDIA_NEXT)
             Command.Previous -> mediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-            is Command.PlaySearch -> playSearch(command.query)
+            is Command.PlaySearch -> if (command.on == null) playSong(command.query) else playOn(command.on, command.query)
 
             Command.VolumeUp -> adjustVolume(AudioManager.ADJUST_RAISE)
             Command.VolumeDown -> adjustVolume(AudioManager.ADJUST_LOWER)
@@ -68,6 +73,8 @@ class ActionExecutor(
             Command.Cancel -> phrases.cancelled()
             is Command.Unknown -> phrases.didNotUnderstand()
         }
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         Log.e(TAG, "Failed to execute $command", e)
         phrases.error()
@@ -107,14 +114,41 @@ class ActionExecutor(
         return null
     }
 
-    private fun playSearch(query: String): String {
-        val intent = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
-            .putExtra(SearchManager.QUERY, query)
-            .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
-        if (isInstalled(SPOTIFY)) intent.setPackage(SPOTIFY)
+    /** From the unit's own library when it has one we can read; else from a music app that takes a search. */
+    private suspend fun playSong(query: String): String {
+        val library = withContext(Dispatchers.IO) { QfHeadUnit.library(context) }
+        if (library == null) return playFromSearch(query)
+        val track = withContext(Dispatchers.Default) { MusicMatcher.best(query, library) }
+        if (track == null) {
+            Log.i(TAG, "No song for \"$query\" among ${library.size}")
+            return phrases.notInLibrary(query)
+        }
+        val intent = QfHeadUnit.playIntent(track.path)
+        if (intent.resolveActivity(pm) == null) return phrases.noMusicApp()
+        return start(intent) ?: phrases.playing(track.spoken)
+    }
+
+    private fun playFromSearch(query: String): String {
+        val intent = searchIntent(query)
+        if (isEnabled(SPOTIFY)) intent.setPackage(SPOTIFY)
         if (intent.resolveActivity(pm) == null) return phrases.noMusicApp()
         return start(intent) ?: phrases.playing(query)
     }
+
+    /** On the app the driver named, and nowhere else. */
+    private fun playOn(app: MusicApp, query: String): String {
+        val (pkg, name) = when (app) {
+            MusicApp.SPOTIFY -> SPOTIFY to "Spotify"
+        }
+        val intent = searchIntent(query).setPackage(pkg)
+        if (!isEnabled(pkg) || intent.resolveActivity(pm) == null) return phrases.musicAppUnavailable(name)
+        return start(intent) ?: if (query.isEmpty()) phrases.opening(name) else phrases.playing(query)
+    }
+
+    /** An empty [query] asks the app to play whatever it thinks best. */
+    private fun searchIntent(query: String) = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
+        .putExtra(SearchManager.QUERY, query)
+        .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
 
     // --- Volume -------------------------------------------------------------
     // QF units keep the real volume in the MCU and lock Android's volume calls for
@@ -258,9 +292,9 @@ class ActionExecutor(
         return null
     }
 
-    private fun isInstalled(pkg: String) = try {
-        pm.getPackageInfo(pkg, 0)
-        true
+    /** Installed and not turned off: a disabled app still has a package. */
+    private fun isEnabled(pkg: String) = try {
+        pm.getApplicationInfo(pkg, 0).enabled
     } catch (_: PackageManager.NameNotFoundException) {
         false
     }

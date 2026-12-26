@@ -78,7 +78,9 @@ class CommandParserTest {
         assertEquals(Command.NavigateSaved(SavedPlace.WORK), p("me leva pro escritório"))
         assertEquals(Command.Navigate("são paulo"), p("me leva para São Paulo"))
         assertEquals(Command.PlaySearch("jazz"), p("coloca um jazz"))
-        assertEquals(Command.PlaySearch("legião urbana"), p("toca legião urbana no spotify"))
+        assertEquals(Command.PlaySearch("legião urbana", MusicApp.SPOTIFY), p("toca legião urbana no spotify"))
+        assertEquals(Command.PlaySearch("", MusicApp.SPOTIFY), p("toca música no spotify"))
+        assertEquals(Command.PlaySearch("garota nacional"), p("toca a música garota nacional")) // no app named: the library
         assertEquals(Command.Previous, p("volta a música"))
         assertEquals(Command.VolumeSet(0), p("volume no mínimo"))
         assertEquals(Command.VolumeSet(100), p("volume cento e vinte"))
@@ -102,9 +104,9 @@ class CommandParserTest {
         assertEquals(Command.OpenApp("quase"), p("abril quase")) // abre o waze: AppMatcher's alias does the rest
         assertEquals(Command.OpenApp("suporte"), p("abre o suporte")) // abre o spotify
         assertEquals(Command.OpenApp("dizer"), p("abreu dizer")) // abre o deezer
-        assertEquals(Command.Play, p("toca no suporte")) // toca no spotify
-        assertEquals(Command.PlaySearch("legião urbana"), p("toca legião urbana no suporte"))
-        assertEquals(Command.PlaySearch("legião urbana"), p("toca a legião urbana no esporte"))
+        assertEquals(Command.PlaySearch("", MusicApp.SPOTIFY), p("toca no suporte")) // toca no spotify
+        assertEquals(Command.PlaySearch("legião urbana", MusicApp.SPOTIFY), p("toca legião urbana no suporte"))
+        assertEquals(Command.PlaySearch("legião urbana", MusicApp.SPOTIFY), p("toca a legião urbana no esporte"))
         assertEquals(Command.Next, p("passe uma música")) // próxima música
         assertEquals(Command.Next, p("próxima a música"))
         assertEquals(Command.Previous, p("volto a música")) // volta a música
@@ -146,7 +148,9 @@ class CommandParserTest {
         assertEquals(Command.VolumeUp, p("turn up the music"))
         assertEquals(Command.Previous, p("previous track"))
         assertEquals(Command.Play, p("resume"))
-        assertEquals(Command.PlaySearch("metallica"), p("play Metallica on Spotify"))
+        assertEquals(Command.PlaySearch("metallica", MusicApp.SPOTIFY), p("play Metallica on Spotify"))
+        assertEquals(Command.PlaySearch("metallica"), p("play Metallica"))
+        assertEquals(Command.PlaySearch("", MusicApp.SPOTIFY), p("play music on Spotify"))
         assertEquals(Command.OpenApp("spotify"), p("open the Spotify app"))
     }
 

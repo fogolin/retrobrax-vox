@@ -99,3 +99,11 @@ English, with room for more languages and for optional online features later.
   the placeholder "V". Two columns on a head unit, one on a narrow screen. A
   second look, Toyota (the SW4 Companion's), for the owner's car, in debug
   builds only. Seen on an emulator shaped like the unit, not on the unit yet.
+- "toca …" plays the unit's own music (2026-12-26): it only knew Spotify,
+  which the owner doesn't use, and the vendor's player takes no search. On QF
+  units Vox now reads the vendor's library, finds the song by title, artist or
+  both, tolerating mishearing, starts the vendor's player on it and says which
+  song it is. "toca … no Spotify" goes to Spotify alone, and says so when it
+  isn't installed or is turned off (a disabled app used to count as
+  installed). From the firmware; seen on an emulator with stand-ins for the
+  vendor's apps, to be confirmed on the unit.

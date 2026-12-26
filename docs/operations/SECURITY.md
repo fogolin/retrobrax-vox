@@ -42,12 +42,15 @@ build is protected.
 | `SYSTEM_ALERT_WINDOW` | Granted by the user; lets Android 10+ open Waze / Spotify from the background. No overlay is ever drawn |
 
 `<queries>` names only what `ActionExecutor` and `Speaker` look for: Waze,
-Google Maps, Spotify, the QF radio app, launcher activities (open app by name), `geo:` viewers,
+Google Maps, Spotify, the QF radio app, the QF music player and its library, launcher activities (open app by name), `geo:` viewers,
 play-from-search, and TTS engines. No `QUERY_ALL_PACKAGES`.
 
 On QF units the app also calls the firmware's MCU service (`mcu_service`,
 volume only: read, set, mute) and sends the radio app a package-targeted
 tune broadcast; no permission is involved ([../FINDINGS.md](../FINDINGS.md)).
+For "toca …" it reads the vendor's music library (titles, artists, file
+paths), which the firmware leaves open to every app. The list is dropped after
+each command: not stored, not sent.
 
 While it runs, `VoiceService` also registers a receiver for the vendor's
 call broadcasts (`com.qf.action.PHONE_CALL_START` / `END`). Any app can send
