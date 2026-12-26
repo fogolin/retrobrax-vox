@@ -25,6 +25,11 @@ English, with room for more languages and for optional online features later.
 - The claude.ai scaffold ("Copiloto") arrived with files misnamed and most of
   the app missing; rebuilt here around the parts that survived
   (`ActionExecutor`, the activities, the parser tests).
+- Toolchain, the same versions as Retrobrax Viso: AGP 9.5.3 (built-in
+  Kotlin), Kotlin 2.5.0, Kover 0.9.11, Gradle 9.9.4, compileSdk 37, with
+  lifecycle 2.11.1 (2.9's lint checks don't load in AGP 9.5's lint), core-ktx
+  1.20.0, appcompat 1.8.0 and coroutines 1.11.0. Branch-coverage floor
+  80 → 82 %. 2026-12-26.
 - Wake word "Hey Vox" on stock Vosk models (grammar mode); pt-BR uses
   "ei vox" / "hei vox" / "ok vox" because the pt model has no "hey".
 - Language packs (`LanguagePack`: pt-BR, en-US) with rules, numbers, app

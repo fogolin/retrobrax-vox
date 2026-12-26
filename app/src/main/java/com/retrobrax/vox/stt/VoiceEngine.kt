@@ -318,7 +318,7 @@ class VoiceEngine(
     }
 
     private fun release(record: AudioRecord?): AudioRecord? {
-        record?.runCatching { stop() }
+        val _ = record?.runCatching { stop() } // it may never have started: released either way
         record?.release()
         return null
     }

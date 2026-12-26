@@ -54,7 +54,7 @@ with `sdk.dir`.
 ### Coverage
 
 Kover over `com.retrobrax.vox.nlu`, `com.retrobrax.vox.lang`, `AutoGain` and
-`CaptureStore` (`app/build.gradle.kts`): lines ≥ 95 %, branches ≥ 80 %
+`CaptureStore` (`app/build.gradle.kts`): lines ≥ 95 %, branches ≥ 82 %
 (measured 2026-12-02: 99.7 % / 83.3 %). **Floors only go up**: raise them when coverage
 rises, never lower them to pass.
 
