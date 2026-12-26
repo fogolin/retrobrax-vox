@@ -42,3 +42,4 @@ Adopted 2026-12-02 from the Bits repos (`bits-mslists-mcp`,
 | [operations/RELEASE.md](operations/RELEASE.md) | Versions, the release workflow, signing |
 | [operations/SECURITY.md](operations/SECURITY.md) | Privacy, permissions, supply chain |
 | [operations/HEAD_UNIT.md](operations/HEAD_UNIT.md) | ADB on the unit, discovery, first run |
+| [FINDINGS.md](FINDINGS.md) | What the QF001 unit and its firmware show (ADB, volume, radio, cameras, voice key); shared with other projects for the unit |

@@ -98,5 +98,20 @@ ko "vocab missing word" python3 -I "$s/check-vocab.py" "$model" hey vox
 ko "no model" python3 -I "$s/check-vocab.py" "$model/nope" vox
 rm -rf "$model"
 
+# --- listen-bench.py (what runs without Vosk) ---------------------------------
+eq "listen-bench: pack wake phrases" "oi vox,ok vox,ei vox,hei vox" \
+  "$(python3 -I "$s/listen-bench.py" --list-phrases pt-BR | paste -sd, -)"
+ko "listen-bench: unknown language" python3 -I "$s/listen-bench.py" --list-phrases xx-XX
+ko "listen-bench: nothing to play" python3 -I "$s/listen-bench.py" --lang pt-BR
+ko "listen-bench: --say without a voice" python3 -I "$s/listen-bench.py" --lang pt-BR --say "oi vox"
+wav=$(mktemp --suffix=.wav)
+python3 -I - "$wav" <<'EOF'
+import sys, wave
+with wave.open(sys.argv[1], "wb") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"\0\0" * 800)
+EOF
+ko "listen-bench: 8 kHz WAV refused" python3 -I "$s/listen-bench.py" --lang pt-BR "$wav"
+rm -f "$wav"
+
 echo "scripts: $pass passed, $fail failed"
 [[ "$fail" == 0 ]]

@@ -30,7 +30,8 @@ the matching doc.
    issue.
 6. **First run on the unit.** Install the debug APK, run through the on-unit
    checklist ([operations/TESTING.md](operations/TESTING.md#on-the-head-unit)),
-   and run `scripts/adb-discovery.sh --keys` once ADB connects. Share the
+   and run `scripts/adb-discovery.sh --keys` once ADB connects (QF001:
+   `adb connect <ip>:9876`, [operations/HEAD_UNIT.md](operations/HEAD_UNIT.md#adb)). Share the
    output (read it first).
 7. **Repository settings** (when pushing): Actions enabled, Dependabot alerts
    and security updates on, labels `enhancement`, `bug`, `documentation`,

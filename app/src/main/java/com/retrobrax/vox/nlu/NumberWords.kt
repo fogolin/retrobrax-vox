@@ -6,7 +6,8 @@ package com.retrobrax.vox.nlu
  * Spoken numbers up to the hundreds, for one language ("vinte e cinco",
  * "thirty", "one hundred", or digits), plus words for the top and bottom of a
  * scale ("máximo", "max"). All words are folded. [suffixes] ("por cento") may
- * follow a level and are dropped.
+ * follow a level and are dropped. [points] ("ponto", "vírgula", "point")
+ * separate one decimal digit, for radio frequencies.
  */
 class NumberWords(
     private val values: Map<String, Int>,
@@ -15,6 +16,7 @@ class NumberWords(
     suffixes: List<String>,
     private val maximum: Set<String>,
     private val minimum: Set<String>,
+    private val points: Set<String> = emptySet(),
 ) {
     private val suffix = suffixes.joinToString("|") { Regex.escape(it) }.takeIf { it.isNotEmpty() }
         ?.let { Regex("(?: (?:$it))+$") }
@@ -31,6 +33,24 @@ class NumberWords(
     }
 
     fun parse(folded: String): Int? = parse(folded.split(' ').filter { it.isNotEmpty() && it !in connectors })
+
+    /**
+     * A number with one decimal digit, in tenths: "oitenta e nove ponto um" and
+     * "89 1" (how "89.1" arrives once cleaned) → 891. Null without the decimal
+     * digit ("oitenta e nove pontos": the model dropped it).
+     */
+    fun tenths(folded: String): Int? {
+        val words = folded.split(' ').filter(String::isNotEmpty)
+        val point = words.indexOfFirst { it in points }
+        val (whole, decimal) = when {
+            point >= 0 -> words.subList(0, point) to words.subList(point + 1, words.size)
+            words.size >= 2 && words.last().length == 1 && words.last()[0].isDigit() -> words.dropLast(1) to words.takeLast(1)
+            else -> return null
+        }
+        val digit = decimal.singleOrNull()?.let { w -> if (w.length == 1 && w[0].isDigit()) w.toInt() else values[w] }
+            ?.takeIf { it in 0..9 } ?: return null
+        return parse(whole.filter { it !in connectors })?.let { it * 10 + digit }
+    }
 
     private fun parse(words: List<String>): Int? {
         if (words.isEmpty()) return null

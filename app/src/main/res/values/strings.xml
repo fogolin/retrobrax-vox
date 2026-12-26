@@ -34,6 +34,16 @@
     <string name="speak_replies">Speak replies</string>
     <string name="start_on_boot">Start when the unit turns on</string>
 
+    <string name="section_mic">Microphone</string>
+    <string name="mic_level">Microphone level: %1$d dB · gain +%2$d dB</string>
+    <string name="mic_level_hint">Speak at a normal voice: if the bar barely moves, try another source or the automatic gain.</string>
+    <string name="mic_source_recognition">Voice recognition (default)</string>
+    <string name="mic_source_default">Microphone</string>
+    <string name="mic_source_call">Call (echo and noise cancelling)</string>
+    <string name="auto_gain">Raise a quiet microphone (automatic gain)</string>
+    <string name="capture_audio">Save the audio of the last 20 commands (diagnosis)</string>
+    <string name="capture_audio_hint">Stays on this unit, in the app\'s folder. Turning it off and saving deletes them.</string>
+
     <string name="section_navigation">Navigation</string>
     <string name="waze">Waze</string>
     <string name="google_maps">Google Maps</string>

@@ -24,21 +24,23 @@ with `sdk.dir`.
 
 | Where | What | Runs in | Count (2026-12-02) |
 | --- | --- | --- | --- |
-| `app/src/test/.../nlu/CommandParserTest.kt` | Every command in pt-BR and en-US, fillers ("por favor", "please"), wake phrase said with the command, accents kept in slots, numbers and max/min, one language at run time, unknown and empty input | JVM | 11 |
-| `.../nlu/AppMatcherTest.kt` | Exact, alias ("configurações" → Settings), word subset ("google maps" → Maps), misheard ("uaze", "spotfy"), no match | JVM | 3 |
-| `.../nlu/NumberWordsTest.kt` | pt and en number words, "por cento"/"percent", digits, clamping | JVM | 3 |
+| `app/src/test/.../nlu/CommandParserTest.kt` | Every command in pt-BR and en-US, fillers ("por favor", "please"), wake phrase said with the command, accents kept in slots, numbers and max/min, one language at run time, unknown and empty input, transcripts as the small pt model writes them ("abril google maps", "toca no suporte"), radio ("rádio 89.1", "liga o rádio" is not a call) | JVM | 13 |
+| `.../nlu/AppMatcherTest.kt` | Exact, alias ("configurações" → Settings), word subset ("google maps" → Maps), misheard ("uaze", "spotfy", "youtube mouse"), names the pt model can't write ("quase" → Waze, "suporte" → Spotify), the QF unit's camera labels ("câmera de ré" → AUX, "câmera 360" → 360 Panorama), no match | JVM | 5 |
+| `.../nlu/NumberWordsTest.kt` | pt and en number words, "por cento"/"percent", digits, clamping, one decimal ("oitenta e nove ponto um") | JVM | 4 |
 | `.../nlu/TextNormalizerTest.kt` | Cleaning, folding, clean/folded alignment | JVM | 3 |
-| `.../nlu/WakeWordTest.kt` | Grammar JSON per language, detection, Vosk result JSON | JVM | 4 |
-| `.../nlu/AssistantTest.kt` | One turn; fallback only for non-empty unknown text | JVM | 3 |
-| `.../lang/LanguagesTest.kt` | Unique BCP 47 ids, lookup, every reply written in every language, folded alias keys, wake words listed in `scripts/models.txt` | JVM | 5 |
-| `scripts/test-scripts.sh` | `check-subjects.sh`, `ci-changes.sh`, `release-plan.sh` (temp git repo), `check-vocab.py` (synthetic FST) | bash | 30 |
+| `.../nlu/WakeWordTest.kt` | Grammar JSON per language, detection ("vox" alone is not), Vosk result JSON with and without alternatives | JVM | 5 |
+| `.../nlu/AssistantTest.kt` | One turn; the first understood guess wins; fallback only for non-empty unknown text, with the best guess | JVM | 5 |
+| `.../lang/LanguagesTest.kt` | Unique BCP 47 ids, lookup, every reply written in every language, frequencies read in the language ("89,1" / "89.1", also while tuning), folded alias keys, wake words listed in `scripts/models.txt` | JVM | 6 |
+| `.../stt/AutoGainTest.kt` | Gain up to the ceiling, no clipping, slow rise, never below 1, dBFS | JVM | 7 |
+| `.../stt/CaptureStoreTest.kt` | WAV header and samples, notes file, keeps the newest, clear | JVM | 2 |
+| `scripts/test-scripts.sh` | `check-subjects.sh`, `ci-changes.sh`, `release-plan.sh` (temp git repo), `check-vocab.py` (synthetic FST), `listen-bench.py` (pack phrases, argument and WAV checks; no Vosk needed) | bash | 35 |
 
 ### Design
 
 - **Meaning is pure Kotlin.** `nlu` and `lang` have no Android imports, so
-  every decision about what the driver meant runs as a plain JVM test.
-  Android glue (`stt`, `tts`, `actions`, `service`, `ui`) stays thin and is
-  checked on the unit.
+  every decision about what the driver meant runs as a plain JVM test; so do
+  `stt.AutoGain` and `stt.CaptureStore`. Android glue (the rest of `stt`,
+  `tts`, `actions`, `service`, `ui`) stays thin and is checked on the unit.
 - **No network, ever.** Unit tests read only repository files
   (`scripts/models.txt`). Model vocabulary checks happen in
   `scripts/fetch-models.sh`, which downloads by sha256.
@@ -48,9 +50,9 @@ with `sdk.dir`.
 
 ### Coverage
 
-Kover over `com.retrobrax.vox.nlu` and `com.retrobrax.vox.lang`
-(`app/build.gradle.kts`): lines ≥ 95 %, branches ≥ 80 % (measured
-2026-12-02: 100 % / 82.9 %). **Floors only go up**: raise them when coverage
+Kover over `com.retrobrax.vox.nlu`, `com.retrobrax.vox.lang`, `AutoGain` and
+`CaptureStore` (`app/build.gradle.kts`): lines ≥ 95 %, branches ≥ 80 %
+(measured 2026-12-02: 99.7 % / 83.3 %). **Floors only go up**: raise them when coverage
 rises, never lower them to pass.
 
 ### Static checks
@@ -99,25 +101,83 @@ Kover) as one group, Vosk alone (native library: test on the unit), the rest
 as one minor/patch PR, and the pinned actions. Its PRs run CI only when the
 owner starts it.
 
+## Listening bench
+
+`scripts/listen-bench.py` plays audio through the app's two recognizers on a
+PC, the way `VoiceEngine` does (100 ms at a time; wake grammar = the pack's
+phrases + `[unk]`; command recognizer with 3 alternatives): does the wake
+phrase trigger, and what does the command recognizer write. Input is either
+the app's diagnostic recordings ([HEAD_UNIT.md](HEAD_UNIT.md#diagnostic-recordings))
+or phrases synthesized by a [Piper](https://github.com/rhasspy/piper) voice,
+at three speeds, at full level and at -30 dB, with road-like noise.
+
+Once, in a virtualenv outside the repo (CI doesn't install these):
+
+```bash
+python3 -m venv ~/.venvs/vox-bench
+~/.venvs/vox-bench/bin/pip install vosk==0.3.45 piper-tts
+scripts/fetch-models.sh pt-BR
+v=https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium
+curl -LO $v/pt_BR-faber-medium.onnx -LO $v/pt_BR-faber-medium.onnx.json
+```
+
+```bash
+bench=~/.venvs/vox-bench/bin/python
+$bench -I scripts/listen-bench.py --lang pt-BR discovery/captures/*.wav      # the car's recordings
+$bench -I scripts/listen-bench.py --lang pt-BR --voice pt_BR-faber-medium.onnx \
+  --say "abre o Waze" --say "oi vox"                                        # synthetic
+$bench -I scripts/listen-bench.py --lang pt-BR --gain 8 quiet.wav           # with AutoGain's ceiling
+```
+
+What it showed on 2026-12-02 (vosk-model-small-pt-0.3, Piper "faber"), after
+the first drive:
+
+| Finding | Numbers | Change |
+| --- | --- | --- |
+| The wake grammar swallows "ei": "vox" alone comes out | Triggers in 15 tries (3 speeds × 3 levels): "ei vox" 4, "hei vox" 3, "oi vox" 15, "ok vox" 15 | "oi vox" added and shown first (A3) |
+| "abre o" written "abril", "abreu", "abriu", "abri" | In most of the "abre o …" tries | Verbs in `PtBr` (A12) |
+| No "waze", "spotify", "deezer" in the vocabulary | Waze → "quase", "base", "ásia"; Spotify → "suporte", "esporte(s)", "pote"; Deezer → "dizer" | `PtBr.appAliases`, Spotify suffix in "toca … no spotify" |
+| Other verbs | "próxima" → "passe uma"; "abaixa o" → "abaixo o"; "aumenta o" → "aumento do"; "mudo" → "modo" (with "mudo" a later guess) | Verbs in `PtBr`; 3 guesses (A11) |
+| Quiet audio loses the verb | At -30 dB "abre o google maps" → "o google maps"; the same raised 18 dB → "abre o google maps" | `AutoGain` (A13) |
+
+Limits: a synthetic voice is not the driver's, the PC runs Vosk 0.3.45
+(Python) and the unit vosk-android 0.3.75, and the noise is generated. Use it
+to find and compare, then confirm with recordings from the car; add only
+mishearings seen there, each with a `CommandParserTest` line.
+
 ## On the head unit
 
 What the JVM can't check. Before a release, on the UIS7862 unit:
 
-- [ ] First start: mic permission, model loads, status "Diga \"ei vox\"".
-- [ ] "Ei Vox" wakes it with music playing, windows closed and open; count
-      false wakes over a 30-minute drive.
+- [ ] First start: mic permission, model loads, status "Diga \"oi vox\"".
+- [ ] "Oi Vox" and "Ok Vox" wake it at a normal voice with music playing,
+      windows closed and open; count false wakes over a 30-minute drive.
+- [ ] Microphone: the level bar moves with normal speech; note the source
+      that works best ([HEAD_UNIT.md](HEAD_UNIT.md#microphone)).
 - [ ] "me leva pra casa", "me leva para o aeroporto de Congonhas" open Waze
       (and Maps when chosen) navigating.
 - [ ] "toca Legião Urbana" starts Spotify playing; pausa / continua /
       próxima / anterior work with Spotify and the unit's own player.
 - [ ] "aumenta o volume", "volume cinquenta", "mudo" move the unit's volume
-      (if not: the vendor MCU owns volume; discovery item).
-- [ ] "abre o Waze", "abre a câmera", "abre o rádio" open the right screen.
+      and the vendor's volume bar follows; then turn the knob one step: does
+      it continue from the new level? On a QF unit they move the MCU's volume
+      (log `MCU volume … did not take`, or `MCU volume call failed`);
+      elsewhere Android's (`Volume … did not take`).
+- [ ] "abre o Waze", "abre a câmera", "abre a câmera de ré", "abre o rádio"
+      open the right screen (if not, the log line "No app for …" lists the
+      unit's app names).
+- [ ] "liga o rádio" opens the radio; "rádio 89.1" opens it, says
+      "Sintonizando 89,1" and tunes, both when the radio was closed and when
+      it was already open.
 - [ ] Replies are spoken in pt-BR; music ducks while it talks.
 - [ ] With the screen closed (wake word), apps still open (background
       permission granted).
 - [ ] Steering-wheel voice key mapped to "Vox: falar" starts listening.
 - [ ] During a Bluetooth call the mic is released (status "Pausado") and
-      comes back after.
+      comes back after; on the QF unit the log shows "Vendor Bluetooth call
+      started" / "ended". Also during a call through ZLINK (CarPlay /
+      Android Auto), where the vendor may skip the "ended" broadcast.
+- [ ] With Retrobrax Vox chosen as the default voice app, it is still
+      listening after the unit has been off for a while.
 - [ ] After ignition off/on, the service is running again.
 - [ ] Same in English with the language switched.

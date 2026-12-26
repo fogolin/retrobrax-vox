@@ -31,9 +31,14 @@ internal object EnUs : LanguagePack {
         suffixes = listOf("percent", "per cent"),
         maximum = setOf("max", "maximum", "full"),
         minimum = setOf("min", "minimum"),
+        points = setOf("point", "dot"),
     )
 
     private const val NAV_VERB = "(?:navigate|take me|bring me|get me|drive|go|head|route|directions|get directions)"
+    private const val RADIO_START =
+        "(?:(?:turn on|switch on|put on|play|open|tune|tune in|switch|change)(?: (?:to|in to|into))?(?: (?:the|my))? )?"
+
+    private fun radio(frequency: String) = numbers.tenths(frequency)?.takeIf { it in Command.Radio.FM }?.let { Command.Radio(it) }
 
     override val rules = RuleSet(
         fillerPrefixes = listOf(
@@ -59,6 +64,10 @@ internal object EnUs : LanguagePack {
             phrases(Command.Pause, "(?:pause|stop|hold)(?: (?:the )?(?:music|song|playback|it))?"),
             phrases(Command.Next, "(?:next|skip)(?: (?:this )?(?:song|track|one))?"),
             phrases(Command.Previous, "previous(?: (?:song|track))?", "go back", "back", "last (?:song|track)"),
+            // Radio before "play …" and "open …".
+            pattern("$RADIO_START(?:radio|fm)(?: (?:station|fm))?(?: (?:to|at|on))? (?<freq>.+)") { s -> radio(s.folded("freq")) },
+            phrases(Command.Radio(null), "$RADIO_START(?:radio|fm)(?: on)?", "turn the radio on"),
+            pattern("(?:tune(?: in)?(?: to)? |fm )?(?<freq>.+ (?:point|dot) .+)") { s -> radio(s.folded("freq")) },
             phrases(Command.Play, "(?:play|resume|continue|unpause)(?: (?:the )?(?:music|song|it))?"),
             pattern(
                 "(?:play|put on|listen to|i want to hear)(?: (?:some|the|a|an|me|music by|songs by|something by))*" +
@@ -78,6 +87,14 @@ internal object EnUs : LanguagePack {
     override val appAliases = mapOf(
         "gps" to "maps",
         "navigation" to "maps",
+        // The QF unit's camera apps (docs/FINDINGS.md).
+        "rear camera" to "aux",
+        "reverse camera" to "aux",
+        "backup camera" to "aux",
+        "360 camera" to "360 panorama",
+        "three sixty camera" to "360 panorama",
+        "camera three sixty" to "360 panorama",
+        "three sixty" to "360 panorama",
     )
 
     override val phrases = object : Phrases {
@@ -102,5 +119,10 @@ internal object EnUs : LanguagePack {
         override fun opening(name: String) = "Opening $name."
         override fun needsBackgroundPermission() =
             "I need permission to open apps in the background. Open Retrobrax Vox to turn it on."
+        override fun noRadioApp() = "I couldn't find the radio app."
+        override fun radioCannotTune(tenthsMhz: Int) =
+            "Opening the radio. I can't tune it to ${tenthsMhz / 10}.${tenthsMhz % 10} on this unit yet."
+        override fun tuningRadio(tenthsMhz: Int) = "Tuning to ${tenthsMhz / 10}.${tenthsMhz % 10}."
+        override fun volumeUnchanged() = "I couldn't change this unit's volume."
     }
 }

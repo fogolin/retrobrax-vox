@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AppMatcherTest {
-    private val apps = listOf("Waze", "Maps", "Spotify", "YouTube Music", "Rádio", "360 Camera", "Settings")
+    private val apps = listOf("Waze", "Maps", "Spotify", "YouTube Music", "Rádio", "360 Camera", "Settings", "Deezer")
         .map { AppMatcher.Candidate(it, it) }
 
     @Test fun exact_and_alias() {
@@ -21,6 +21,27 @@ class AppMatcherTest {
     @Test fun misheard() {
         assertEquals("Waze", AppMatcher.best("uaze", apps))
         assertEquals("Spotify", AppMatcher.best("spotfy", apps))
+        assertEquals("YouTube Music", AppMatcher.best("youtube mouse", apps))
+    }
+
+    /** Names the small pt model has no word for, as it writes them (PtBr.appAliases). */
+    @Test fun out_of_vocabulary_names() {
+        assertEquals("Waze", AppMatcher.best("quase", apps))
+        assertEquals("Spotify", AppMatcher.best("suporte", apps))
+        assertEquals("Spotify", AppMatcher.best("esporte fé", apps))
+        assertEquals("Deezer", AppMatcher.best("dizer", apps))
+    }
+
+    /** The QF unit's camera launcher labels (docs/FINDINGS.md). */
+    @Test fun qf_unit_cameras() {
+        val qf = listOf("AUX", "Front Camera", "360 Panorama", "Rádio").map { AppMatcher.Candidate(it, it) }
+        assertEquals("Front Camera", AppMatcher.best("câmera", qf))
+        assertEquals("Front Camera", AppMatcher.best("câmera frontal", qf))
+        assertEquals("AUX", AppMatcher.best("câmera de ré", qf))
+        assertEquals("AUX", AppMatcher.best("rear camera", qf))
+        assertEquals("360 Panorama", AppMatcher.best("câmera 360", qf))
+        assertEquals("360 Panorama", AppMatcher.best("câmera trezentos e sessenta", qf))
+        assertEquals("360 Panorama", AppMatcher.best("three sixty camera", qf))
     }
 
     @Test fun no_match() {

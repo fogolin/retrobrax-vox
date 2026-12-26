@@ -16,8 +16,12 @@ internal object PtBr : LanguagePack {
     override val locale: Locale = Locale.forLanguageTag(id)
     override val displayName = "Português (Brasil)"
 
-    // The pt model has no "hey"; "ei" / "hei" is how it hears it.
-    override val wakePhrases = listOf("ei vox", "hei vox", "ok vox")
+    // The pt model has no "hey". "oi vox" first: it is the one the settings screen
+    // shows. Through the grammar recognizer the short "ei" is mostly swallowed
+    // ("vox" alone comes out), so "ei vox" triggered 4 times in 15 and "oi vox" /
+    // "ok vox" 15 in 15 (synthetic voice, 2026-12-02, docs/operations/TESTING.md
+    // "Listening bench"). "ei" / "hei" stay for whoever says them.
+    override val wakePhrases = listOf("oi vox", "ok vox", "ei vox", "hei vox")
 
     override val numbers = NumberWords(
         values = mapOf(
@@ -33,6 +37,7 @@ internal object PtBr : LanguagePack {
         suffixes = listOf("por cento", "porcento"),
         maximum = setOf("maximo", "max", "tudo", "total"),
         minimum = setOf("minimo", "min"),
+        points = setOf("ponto", "pontos", "virgula"),
     )
 
     private const val ARTICLE = "(?: (?:o|a|os|as))?"
@@ -41,10 +46,28 @@ internal object PtBr : LanguagePack {
             "me guia|guia|dirige|dirigir|volta|voltar)(?: me)?"
     private const val NAV_PREP = "(?: (?:pra|para|pro|ao|aos|a|as|ate|no|na|nos|nas|em))"
 
+    // The small pt model has no "spotify": these are what it writes instead.
+    private const val SPOTIFY = "(?:spotify|suporte|esporte|esportes|pote)(?: fe)?"
+
+    // How the model mishears the verbs, measured with the listening bench: "abre o" comes
+    // out as "abril", "abreu", "abriu", "abri"; "abaixa" as "abaixo"; "aumenta o" as
+    // "aumento do"; "passa" as "passe"; "volta" as "volto". Nobody says these to a car
+    // in the past tense, so they read as the command.
+    // "liga o rádio", "sintoniza a rádio", "coloca na rádio"; "ligo"/"ligou" as the model writes "liga o".
+    private const val RADIO_START =
+        "(?:(?:liga|ligar|ligue|ligo|ligou|coloca|coloque|poe|bota|sintoniza|sintonizar|sintonize|muda|mude|toca|toque|" +
+            "abre|abrir|abra|abril|abreu|abriu|abri)(?: (?:o|a|na|no|em|pra|para))? )?(?:(?:o|a) )?"
+
+    private fun radio(frequency: String) = numbers.tenths(frequency)?.takeIf { it in Command.Radio.FM }?.let { Command.Radio(it) }
+
+    private const val OPEN_VERB =
+        "(?:abre|abrir|abra|abril|abreu|abriu|abri|inicia|iniciar|inicie|executa|executar|mostra|mostrar|mostre|" +
+            "entra|entrar|entre)"
+
     override val rules = RuleSet(
         fillerPrefixes = listOf(
             "por favor", "por gentileza", "voce pode", "voce poderia", "voce consegue", "pode", "poderia",
-            "consegue", "da pra", "ei vox", "hei vox", "ok vox", "vox",
+            "consegue", "da pra", "oi vox", "ei vox", "hei vox", "ok vox", "vox",
         ),
         fillerSuffixes = listOf("por favor", "por gentileza", "obrigado", "obrigada", "agora"),
         rules = listOf(
@@ -52,12 +75,13 @@ internal object PtBr : LanguagePack {
             phrases(Command.Mute, "mudo", "modo mudo", "silencio", "muta", "mutar", "sem som", "tira o som", "desliga o som"),
             phrases(
                 Command.VolumeUp,
-                "(?:aumenta|aumentar|aumente|sobe|subir|suba)(?: o)? (?:volume|som)(?: um pouco)?",
+                "(?:aumenta|aumentar|aumente|aumento|sobe|subir|suba)(?: (?:o|do|no))? (?:volume|som)(?: um pouco)?",
                 "(?:volume )?mais alto",
             ),
             phrases(
                 Command.VolumeDown,
-                "(?:abaixa|abaixar|abaixe|baixa|baixar|baixe|diminui|diminuir|diminua|reduz|reduzir|reduza)(?: o)? (?:volume|som)(?: um pouco)?",
+                "(?:abaixa|abaixar|abaixe|abaixo|a baixo|baixa|baixar|baixe|diminui|diminuir|diminua|reduz|reduzir|reduza)" +
+                    "(?: (?:o|do|no))? (?:volume|som)(?: um pouco)?",
                 "(?:volume )?mais baixo",
             ),
             pattern(
@@ -67,25 +91,33 @@ internal object PtBr : LanguagePack {
             phrases(Command.Pause, "(?:pausa|pausar|pause|para|pare|parar)(?: (?:a musica|o som|a reproducao))?"),
             phrases(
                 Command.Next,
-                "(?:proxima|proximo)(?: (?:musica|faixa|cancao))?",
-                "(?:pula|pular|pule|passa|passar|avanca|avancar)(?: (?:a|essa|esta))?(?: (?:musica|faixa))?",
+                "(?:proxima|proximo)(?: a)?(?: (?:musica|faixa|cancao))?",
+                "(?:pula|pular|pule|passa|passar|passe|avanca|avancar)(?: (?:a|essa|esta|uma))?(?: (?:musica|faixa))?",
                 "skip", "next",
             ),
             phrases(
                 Command.Previous,
                 "(?:musica|faixa) anterior", "anterior",
-                "(?:volta|voltar)(?: (?:a|uma))?(?: (?:musica|faixa))?",
+                "(?:volta|voltar|volto)(?: (?:a|uma))?(?: (?:musica|faixa))?",
             ),
+            // Radio before "toca …" and "liga …": "liga o rádio" is not a call.
+            pattern("$RADIO_START(?:radio|fm)(?: fm)?(?: (?:na|no|em|a))? (?<freq>.+)") { s -> radio(s.folded("freq")) },
+            phrases(Command.Radio(null), "$RADIO_START(?:radio|fm)"),
+            // A frequency alone: the model often drops "rádio" ("oitenta e nove ponto um").
+            pattern("(?<freq>.+ (?:ponto|pontos|virgula) .+)") { s -> radio(s.folded("freq")) },
             phrases(
                 Command.Play,
                 "(?:continua|continuar|continue|retoma|retomar|retome|despausa|play|toca|tocar|toque|solta|solte)" +
-                    "(?: (?:a|o|uma|um|alguma))?(?: (?:musica|musicas|som|coisa))?",
+                    "(?: (?:a|o|uma|um|alguma))?(?: (?:musica|musicas|som|coisa))?(?: (?:no|pelo) $SPOTIFY)?",
             ),
             pattern(
                 "(?:toca|tocar|toque|coloca|coloque|bota|bote|poe|ponha|quero ouvir|ouvir|solta|solte)" +
-                    "(?: (?:a|o|as|os|um|uma|uns|umas|de|do|da|musica|musicas))* (?<query>.+?)(?: (?:no|pelo) spotify)?",
+                    "(?: (?:a|o|as|os|um|uma|uns|umas|de|do|da|musica|musicas))* (?<query>.+?)(?: (?:no|pelo) $SPOTIFY)?",
             ) { s -> Command.PlaySearch(s.text("query")) },
-            pattern("$NAV_VERB$NAV_PREP?(?: (?:o|a|minha|meu))* (?<place>casa|trabalho|servico|escritorio|firma|empresa)") { s ->
+            // "pra casa" alone too: the model often drops the verb ("me leva pro trabalho" → "para o trabalho").
+            pattern(
+                "(?:$NAV_VERB$NAV_PREP?|pra|para|pro)(?: (?:o|a|minha|meu))* (?<place>casa|trabalho|servico|escritorio|firma|empresa)",
+            ) { s ->
                 Command.NavigateSaved(if (s.folded("place") == "casa") SavedPlace.HOME else SavedPlace.WORK)
             },
             pattern("$NAV_VERB$NAV_PREP$ARTICLE (?<dest>.+)") { s -> Command.Navigate(s.text("dest")) },
@@ -94,8 +126,7 @@ internal object PtBr : LanguagePack {
                     "(?: (?:para|pra|pro|pros|a|ao|o|com))* (?<contact>.+)",
             ) { s -> Command.Call(s.text("contact")) },
             pattern(
-                "(?:abre|abrir|abra|inicia|iniciar|inicie|executa|executar|mostra|mostrar|mostre|entra|entrar|entre)" +
-                    "(?: (?:o|a|no|na|em))?(?: (?:aplicativo|app|programa))?(?: (?:do|da|de|o|a))? (?<app>.+)",
+                "$OPEN_VERB(?: (?:o|a|os|as|no|na|em))?(?: (?:aplicativo|app|programa))?(?: (?:do|da|de|o|a))? (?<app>.+)",
             ) { s -> Command.OpenApp(s.text("app")) },
         ),
     )
@@ -107,9 +138,30 @@ internal object PtBr : LanguagePack {
         "mapas" to "maps",
         "mapa" to "maps",
         "musica" to "music",
-        "camera de re" to "camera",
+        // The QF unit's camera apps (docs/FINDINGS.md): "AUX" is the reverse-camera app's entry;
+        // a bare "câmera" finds "Front Camera" by word.
+        "camera de re" to "aux",
+        "camera traseira" to "aux",
+        "camera frontal" to "front camera",
+        "camera da frente" to "front camera",
+        "camera dianteira" to "front camera",
+        "camera 360" to "360 panorama",
+        "camera trezentos e sessenta" to "360 panorama",
+        "trezentos e sessenta" to "360 panorama",
         "telefone" to "phone",
         "navegador" to "browser",
+        // App names the small pt model has no word for, as it writes them (listening bench).
+        "quase" to "waze",
+        "base" to "waze",
+        "asia" to "waze",
+        "suporte" to "spotify",
+        "suporte fe" to "spotify",
+        "esporte" to "spotify",
+        "esportes" to "spotify",
+        "esporte fe" to "spotify",
+        "pote" to "spotify",
+        "dizer" to "deezer",
+        "dizem" to "deezer",
     )
 
     override val phrases = object : Phrases {
@@ -134,5 +186,10 @@ internal object PtBr : LanguagePack {
         override fun opening(name: String) = "Abrindo $name."
         override fun needsBackgroundPermission() =
             "Preciso de permissão para abrir aplicativos em segundo plano. Abra o Retrobrax Vox para ativar."
+        override fun noRadioApp() = "Não encontrei o aplicativo de rádio."
+        override fun radioCannotTune(tenthsMhz: Int) =
+            "Abrindo o rádio. Ainda não sei sintonizar ${tenthsMhz / 10},${tenthsMhz % 10} nesta central."
+        override fun tuningRadio(tenthsMhz: Int) = "Sintonizando ${tenthsMhz / 10},${tenthsMhz % 10}."
+        override fun volumeUnchanged() = "Não consegui mudar o volume desta central."
     }
 }

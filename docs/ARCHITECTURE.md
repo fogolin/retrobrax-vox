@@ -8,27 +8,28 @@ offline, and where it grows.
 ## Pipeline
 
 ```
-mic ─► wake word ─► speech-to-text ─► rules ─► (fallback) ─► action ─► spoken reply
-       Vosk,         Vosk, full        per-      none today    Android    system TTS
-       grammar =     vocabulary        language  (future:      intents    (language
-       wake phrases  (one utterance)   RuleSet   online/paid)              pack text)
+mic ─► gain ─► wake word ─► speech-to-text ─► rules ─► (fallback) ─► action ─► spoken reply
+       Auto-  Vosk,         Vosk, full        per-      none today    Android    system TTS
+       Gain   grammar =     vocabulary,       language  (future:      intents    (language
+              wake phrases  3 best guesses    RuleSet   online/paid)              pack text)
 ```
 
 One foreground service (`VoiceService`) owns the microphone. One audio thread
-(`VoiceEngine`) reads 16 kHz PCM and feeds whichever recognizer the current
-mode needs:
+(`VoiceEngine`) reads 16 kHz PCM from the chosen source (voice recognition by
+default; microphone or call in settings), raises it with `AutoGain` when the
+mic is quiet, and feeds whichever recognizer the current mode needs:
 
 | Mode | Mic | Recognizer | When |
 | --- | --- | --- | --- |
 | `WAKE` | open | Vosk restricted to the wake phrases + `[unk]` | Waiting for "Hey Vox" |
-| `COMMAND` | open | Vosk, full vocabulary | One utterance after the wake word or the talk button |
+| `COMMAND` | open | Vosk, full vocabulary, 3 alternatives | One utterance after the wake word or the talk button |
 | `MUTED` | open, audio dropped | none | While we act and speak (our reply must not trigger us) |
 | `IDLE` | released | none | Push-to-talk only, or during a phone call (`AudioManager.mode`) |
 
 A turn: wake phrase heard in a partial result → beep, music ducks
 (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`) → command recognizer until an endpoint,
-5 s of silence or 12 s → `Assistant.handle(text)` → reply spoken → focus
-released → back to `WAKE`.
+5 s of silence or 12 s → `Assistant.handle(guesses)`: the first guess the
+rules understand, best first → reply spoken → focus released → back to `WAKE`.
 
 ## Components
 
@@ -36,9 +37,9 @@ released → back to `WAKE`.
 | --- | --- | --- | --- |
 | `nlu` | `Command`, `Utterance`/`TextNormalizer` (clean + folded, index-aligned), `RuleSet`/`pattern`, `NumberWords`, `AppMatcher` (aliases + edit distance), `WakeWord`, `VoskJson`, `Assistant` (one turn) | No | JVM unit tests, coverage floor |
 | `lang` | `LanguagePack` (`PtBr`, `EnUs`): wake phrases, rules, numbers, app aliases, spoken phrases | No | JVM unit tests, coverage floor |
-| `stt` | `ModelStore` (unpacks the bundled model, or finds a pushed one), `VoiceEngine` (mic + recognizers) | Yes | On the unit |
+| `stt` | `ModelStore` (unpacks the bundled model, or finds a pushed one), `VoiceEngine` (mic + recognizers), `AutoGain` (digital gain), `CaptureStore` (diagnostic recordings) | `VoiceEngine`, `ModelStore` | `AutoGain`, `CaptureStore`: JVM unit tests, coverage floor; the rest on the unit |
 | `tts` | `Speaker` (system TextToSpeech, `USAGE_ASSISTANT`) | Yes | On the unit |
-| `actions` | `ActionExecutor` (navigation, media keys, Spotify search, volume, app launch), `CallHandler` (stub) | Yes | On the unit |
+| `actions` | `ActionExecutor` (navigation, media keys, Spotify search, volume checked after each change, app launch, radio app), `QfHeadUnit` (the QF firmware's MCU volume and radio tuning, A17), `CallHandler` (stub) | Yes | On the unit |
 | `service` | `VoiceService`, `AssistantState`, `BootReceiver` | Yes | On the unit |
 | `ui` | `MainActivity` (settings/status), `ListenNowActivity` (invisible "talk now" entry for the steering-wheel key) | Yes | On the unit |
 
@@ -79,7 +80,7 @@ first match wins. Slots come back from the *clean* text, so a reply reads
 | --- | --- | --- |
 | A1 | Vosk small models, offline | Free (Apache-2.0), on-device, ~31–40 MB per language, grammar mode doubles as a wake-word detector |
 | A2 | Wake word = grammar-restricted Vosk, not a trained model | Works today with stock models; "vox" is in both vocabularies; no licensing questions. Trade-off: more false triggers than a trained detector |
-| A3 | Wake phrases pt-BR "ei vox" / "hei vox" / "ok vox", en-US "hey vox" / "ok vox" / "okay vox" | The pt model has no "hey"; checked against the vocabularies 2026-12-02 |
+| A3 | Wake phrases pt-BR "oi vox" / "ok vox" / "ei vox" / "hei vox" ("oi vox" shown), en-US "hey vox" / "ok vox" / "okay vox" | The pt model has no "hey"; the grammar recognizer swallows the short "ei" ("ei vox" woke 4 in 15 times on the listening bench, "oi vox" and "ok vox" 15 in 15; 2026-12-02). False-wake cost of "oi vox" still to measure (M3) |
 | A4 | Deterministic regex rules per language | Predictable, testable, instant, offline; LLMs only as a later fallback |
 | A5 | Spoken replies in Kotlin language packs, UI in Android resources | Replies follow the chosen voice language, not the device locale; a missing reply is a compile error |
 | A6 | Own audio loop instead of Vosk's `SpeechService` | Two recognizers on one mic, muting while speaking, releasing the mic during calls |
@@ -87,3 +88,10 @@ first match wins. Slots come back from the *clean* text, so a reply reads
 | A8 | "Display over other apps" asked for | Android 10+ silently drops background activity starts otherwise |
 | A9 | ARM ABIs only in release (arm64-v8a, armeabi-v7a) | Head units are ARM; saves ~20 MB. arm64 `libvosk.so` is 16 KB-page aligned (checked 2026-12-02) |
 | A10 | One universal APK with both models (~100 MB) for now | Sideloaded; per-language APKs are on the roadmap |
+| A11 | The command recognizer returns 3 guesses; the first one the rules understand wins | The small models often put the right words second ("modo" before "mudo"). Fallbacks see only the best guess, so a later online feature isn't fed a worse one |
+| A12 | Rules accept the small model's measured mishearings ("abril" for "abre o", "suporte" for "spotify") | The model can't write words outside its vocabulary ("waze", "spotify") and its language model prefers "abril"/"abreu". Only what the listening bench or a recording showed goes in, each with a test |
+| A13 | `AutoGain` before both recognizers: up to 18 dB, drops at once, rises ~4.5 dB/s, never clips | Head-unit mics are far and VOICE_RECOGNITION applies no gain; quiet audio loses words that the same audio raised keeps (listening bench). Not applied while we speak, so the reply doesn't hold it down |
+| A14 | Diagnostic recordings off by default; last 20 commands, raw, in the app's own storage; turning off deletes them | They are the driver's voice. Raw (before gain) so the mic's real level shows; the 2.5 s before the command keeps the wake phrase |
+| A15 | Volume changes are checked; if Android's music volume didn't move, the reply says so and the log records index, maximum, fixed-volume flag and mode | On the first unit "aumenta o volume" was understood and nothing happened, in silence. Units that own the volume in the MCU need their own control (discovery, M2) |
+| A16 | "rádio 89.1" is its own command (`Command.Radio`, FM 87.5–108.0, one decimal), before "toca …" and "liga …" in the rules | "liga o rádio" was parsed as a call. Tuning needs the vendor radio app's interface: the QF radio takes a broadcast (A17); other radio apps open and the reply says it can't tune |
+| A17 | Vendor interfaces in one adapter, `actions/QfHeadUnit`, looked up at run time with plain Android as the fallback: the MCU's volume through `mcu_service` (by reflection), radio tuning by the `ailit.set.radio.frequency` broadcast (sent at once and again 1.5 s after opening the radio), and the vendor's `PHONE_CALL_START` / `END` broadcasts as a call for `VoiceEngine` | The QF firmware locks Android's volume calls for apps and keeps the real volume in the MCU; its radio listens only while its screen exists; its Bluetooth calls run on an external module and leave Android's audio mode normal ([FINDINGS.md](FINDINGS.md)). Nothing here may break other units, so every call is optional |

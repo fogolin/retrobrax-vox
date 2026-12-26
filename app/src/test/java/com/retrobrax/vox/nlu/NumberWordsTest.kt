@@ -32,6 +32,19 @@ class NumberWordsTest {
         assertNull(en.level("loud"))
     }
 
+    @Test fun one_decimal() {
+        assertEquals(891, pt.tenths("oitenta e nove ponto um"))
+        assertEquals(947, pt.tenths("noventa e quatro virgula sete"))
+        assertEquals(1011, pt.tenths("cento e um ponto um"))
+        assertEquals(891, pt.tenths("89 1")) // "89.1" once cleaned
+        assertEquals(1015, en.tenths("one hundred one point five"))
+        assertEquals(891, en.tenths("eighty nine dot one"))
+        assertNull(pt.tenths("oitenta e nove pontos")) // the decimal was lost
+        assertNull(pt.tenths("oitenta e nove"))
+        assertNull(pt.tenths("oitenta ponto dez"))
+        assertNull(pt.tenths("a de oitenta ponto um"))
+    }
+
     @Test fun digits_and_clamping() {
         assertEquals(42, en.parse("42"))
         assertEquals(100, en.level("250"))

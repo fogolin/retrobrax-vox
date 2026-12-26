@@ -16,6 +16,8 @@
         <package android:name="com.waze" />
         <package android:name="com.google.android.apps.maps" />
         <package android:name="com.spotify.music" />
+        <!-- The QF firmware's radio, tuned by broadcast (actions/QfHeadUnit.kt). -->
+        <package android:name="com.android.fmradio.ext" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
