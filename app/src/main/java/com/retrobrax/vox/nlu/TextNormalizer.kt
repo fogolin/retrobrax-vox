@@ -34,6 +34,9 @@ object TextNormalizer {
     private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
     private val MARKS = Regex("\\p{Mn}+")
 
+    /** Below this it is plain ASCII: nothing to strip. A whole music library goes through here. */
+    private const val FIRST_ACCENTED = 0x80
+
     fun clean(text: String): String =
         text.lowercase(Locale.ROOT).replace(NOT_WORD, " ").trim()
 
@@ -43,6 +46,10 @@ object TextNormalizer {
     /** Removes accents one character at a time, so the result keeps the input's length. */
     internal fun foldAligned(text: String): String = buildString(text.length) {
         for (c in text) {
+            if (c.code < FIRST_ACCENTED) {
+                append(c)
+                continue
+            }
             val stripped = Normalizer.normalize(c.toString(), Normalizer.Form.NFD).replace(MARKS, "")
             append(if (stripped.length == 1) stripped[0] else c)
         }

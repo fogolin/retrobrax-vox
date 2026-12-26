@@ -22,7 +22,8 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 |---|---|---|
 | me leva para o aeroporto · rota para o posto shell | navigate to the airport | Waze (or Google Maps) |
 | me leva pra casa · rota pro trabalho | take me home · go to work | Saved addresses |
-| toca Legião Urbana · coloca um jazz | play Metallica | Spotify search & play |
+| toca Legião Urbana · toca Tempo Perdido da Legião Urbana | play Metallica | Plays it from the unit's own music (QF units; to confirm on the unit); elsewhere, a music app's search |
+| toca Legião Urbana no Spotify | play Metallica on Spotify | Spotify only; says so if it isn't there |
 | pausa · continua · próxima · anterior | pause · resume · next · previous | Media keys |
 | aumenta o volume · abaixa o som · mudo | volume up · turn it down · mute | Music volume |
 | volume cinquenta · volume no máximo | set volume to thirty | Volume in % |

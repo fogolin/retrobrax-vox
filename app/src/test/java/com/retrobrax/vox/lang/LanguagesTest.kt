@@ -30,7 +30,7 @@ class LanguagesTest {
             val p = pack.phrases
             val all = listOf(
                 p.didNotUnderstand(), p.error(), p.cancelled(), p.callsNotReady(), p.noNavApp(),
-                p.navigatingTo("X"), p.playing("X"), p.noMusicApp(), p.volume(50), p.appNotFound("X"),
+                p.navigatingTo("X"), p.playing("X"), p.noMusicApp(), p.notInLibrary("X"), p.musicAppUnavailable("X"), p.volume(50), p.appNotFound("X"),
                 p.opening("X"), p.needsBackgroundPermission(), p.noRadioApp(), p.radioCannotTune(891), p.tuningRadio(891),
                 p.volumeUnchanged(),
             ) + SavedPlace.entries.flatMap { listOf(p.noSavedPlace(it), p.navigatingToSaved(it)) }

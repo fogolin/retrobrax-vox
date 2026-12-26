@@ -7,10 +7,11 @@ Living doc. Milestones in order; each links its GitHub issue once created.
 ## M1 — Basics, offline (built; not yet on the unit)
 
 "Hey Vox" / talk button / steering-wheel key; navigation (Waze, Maps, saved
-places); play / pause / next / previous; "play X" on Spotify; volume up, down,
-mute, percent; open app by name; spoken replies; pt-BR and en-US; start on
-boot. Done when the [on-unit checklist](../operations/TESTING.md#on-the-head-unit)
-passes, then release `0.1.0`.
+places); play / pause / next / previous; "play X" from the unit's own music,
+or on Spotify when named; volume up, down, mute, percent; open app by name;
+spoken replies; pt-BR and en-US; start on boot. Done when the
+[on-unit checklist](../operations/TESTING.md#on-the-head-unit) passes, then
+release `0.1.0`.
 
 ## M2 — The unit's own features (needs discovery)
 
@@ -22,6 +23,10 @@ passes, then release `0.1.0`.
   unit). Next: next / previous station and seek (`/customize/radio/*`).
 - Volume: the QF unit's MCU volume through `mcu_service` (built from the
   firmware, to confirm; does the knob continue from the new level?).
+- Music: "toca X" plays from the unit's own library (built from the firmware,
+  to confirm). Next: keep to the artist after the first song (the player goes
+  on through its own list), the recognizer's other guesses when the first one
+  isn't in the library, albums and genres, other apps by name (YouTube).
 - Voice key caught directly (keycode / broadcast).
 - Start on ignition (ACC on), not only on boot. On the QF unit the unit
   sleeps, `com.qf.action.ACC_ON` / `ACC_OFF` reach only receivers registered

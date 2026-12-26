@@ -18,6 +18,9 @@
         <package android:name="com.spotify.music" />
         <!-- The QF firmware's radio, tuned by broadcast (actions/QfHeadUnit.kt). -->
         <package android:name="com.android.fmradio.ext" />
+        <!-- The QF firmware's music player and its library (actions/QfHeadUnit.kt). -->
+        <package android:name="com.qf.musicplayer" />
+        <provider android:authorities="carnetos.usbservice.provider" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

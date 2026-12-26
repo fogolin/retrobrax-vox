@@ -3,6 +3,7 @@
 package com.retrobrax.vox.lang
 
 import com.retrobrax.vox.nlu.Command
+import com.retrobrax.vox.nlu.MusicApp
 import com.retrobrax.vox.nlu.NumberWords
 import com.retrobrax.vox.nlu.RuleSet
 import com.retrobrax.vox.nlu.SavedPlace
@@ -48,6 +49,10 @@ internal object PtBr : LanguagePack {
 
     // The small pt model has no "spotify": these are what it writes instead.
     private const val SPOTIFY = "(?:spotify|suporte|esporte|esportes|pote)(?: fe)?"
+
+    private const val PLAY_ANYTHING =
+        "(?:continua|continuar|continue|retoma|retomar|retome|despausa|play|toca|tocar|toque|solta|solte)" +
+            "(?: (?:a|o|uma|um|alguma))?(?: (?:musica|musicas|som|coisa))?"
 
     // How the model mishears the verbs, measured with the listening bench: "abre o" comes
     // out as "abril", "abreu", "abriu", "abri"; "abaixa" as "abaixo"; "aumenta o" as
@@ -105,15 +110,12 @@ internal object PtBr : LanguagePack {
             phrases(Command.Radio(null), "$RADIO_START(?:radio|fm)"),
             // A frequency alone: the model often drops "rádio" ("oitenta e nove ponto um").
             pattern("(?<freq>.+ (?:ponto|pontos|virgula) .+)") { s -> radio(s.folded("freq")) },
-            phrases(
-                Command.Play,
-                "(?:continua|continuar|continue|retoma|retomar|retome|despausa|play|toca|tocar|toque|solta|solte)" +
-                    "(?: (?:a|o|uma|um|alguma))?(?: (?:musica|musicas|som|coisa))?(?: (?:no|pelo) $SPOTIFY)?",
-            ),
+            phrases(Command.Play, PLAY_ANYTHING),
+            phrases(Command.PlaySearch("", MusicApp.SPOTIFY), "$PLAY_ANYTHING (?:no|pelo) $SPOTIFY"),
             pattern(
                 "(?:toca|tocar|toque|coloca|coloque|bota|bote|poe|ponha|quero ouvir|ouvir|solta|solte)" +
-                    "(?: (?:a|o|as|os|um|uma|uns|umas|de|do|da|musica|musicas))* (?<query>.+?)(?: (?:no|pelo) $SPOTIFY)?",
-            ) { s -> Command.PlaySearch(s.text("query")) },
+                    "(?: (?:a|o|as|os|um|uma|uns|umas|de|do|da|musica|musicas))* (?<query>.+?)(?<spotify> (?:no|pelo) $SPOTIFY)?",
+            ) { s -> Command.PlaySearch(s.text("query"), MusicApp.SPOTIFY.takeIf { s.folded("spotify").isNotEmpty() }) },
             // "pra casa" alone too: the model often drops the verb ("me leva pro trabalho" → "para o trabalho").
             pattern(
                 "(?:$NAV_VERB$NAV_PREP?|pra|para|pro)(?: (?:o|a|minha|meu))* (?<place>casa|trabalho|servico|escritorio|firma|empresa)",
@@ -181,6 +183,8 @@ internal object PtBr : LanguagePack {
         }
         override fun playing(query: String) = "Tocando $query."
         override fun noMusicApp() = "Não encontrei um aplicativo de música."
+        override fun notInLibrary(query: String) = "Não encontrei $query nas músicas da central."
+        override fun musicAppUnavailable(name: String) = "O $name não está instalado ou está desativado."
         override fun volume(percent: Int) = "Volume em $percent por cento."
         override fun appNotFound(name: String) = "Não encontrei o aplicativo $name."
         override fun opening(name: String) = "Abrindo $name."

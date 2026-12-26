@@ -15,7 +15,9 @@ sealed interface Command {
     data object Pause : Command
     data object Next : Command
     data object Previous : Command
-    data class PlaySearch(val query: String) : Command
+
+    /** Music by name. [on] null = the unit's own library; an empty [query] = anything, on the app named. */
+    data class PlaySearch(val query: String, val on: MusicApp? = null) : Command
 
     data object VolumeUp : Command
     data object VolumeDown : Command
@@ -40,3 +42,6 @@ sealed interface Command {
 }
 
 enum class SavedPlace { HOME, WORK }
+
+/** A music app the driver can name ("toca … no Spotify"). */
+enum class MusicApp { SPOTIFY }

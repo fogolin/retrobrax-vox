@@ -24,7 +24,8 @@ with `sdk.dir`.
 
 | Where | What | Runs in | Count (2026-12-02) |
 | --- | --- | --- | --- |
-| `app/src/test/.../nlu/CommandParserTest.kt` | Every command in pt-BR and en-US, fillers ("por favor", "please"), wake phrase said with the command, accents kept in slots, numbers and max/min, one language at run time, unknown and empty input, transcripts as the small pt model writes them ("abril google maps", "toca no suporte"), radio ("rádio 89.1", "liga o rádio" is not a call) | JVM | 13 |
+| `app/src/test/.../nlu/CommandParserTest.kt` | Every command in pt-BR and en-US, fillers ("por favor", "please"), wake phrase said with the command, accents kept in slots, numbers and max/min, one language at run time, unknown and empty input, transcripts as the small pt model writes them ("abril google maps", "toca no suporte"), radio ("rádio 89.1", "liga o rádio" is not a call), the app named in "toca … no spotify" | JVM | 13 |
+| `.../nlu/MusicMatcherTest.kt` | A song by title, artist, or both; the studio take before the live one; any song for an artist; misheard and split words ("metálica", "cold play"); nothing for half a name; rows without tags read from the file name; what is said back | JVM | 7 |
 | `.../nlu/AppMatcherTest.kt` | Exact, alias ("configurações" → Settings), word subset ("google maps" → Maps), misheard ("uaze", "spotfy", "youtube mouse"), names the pt model can't write ("quase" → Waze, "suporte" → Spotify), the QF unit's camera labels ("câmera de ré" → AUX, "câmera 360" → 360 Panorama), no match | JVM | 5 |
 | `.../nlu/NumberWordsTest.kt` | pt and en number words, "por cento"/"percent", digits, clamping, one decimal ("oitenta e nove ponto um") | JVM | 4 |
 | `.../nlu/TextNormalizerTest.kt` | Cleaning, folding, clean/folded alignment | JVM | 3 |
@@ -158,8 +159,16 @@ What the JVM can't check. Before a release, on the UIS7862 unit:
       that works best ([HEAD_UNIT.md](HEAD_UNIT.md#microphone)).
 - [ ] "me leva pra casa", "me leva para o aeroporto de Congonhas" open Waze
       (and Maps when chosen) navigating.
-- [ ] "toca Legião Urbana" starts Spotify playing; pausa / continua /
-      próxima / anterior work with Spotify and the unit's own player.
+- [ ] "toca <artist>" and "toca <song>" from the owner's library play in the
+      unit's player, with the player closed and already playing, and the reply
+      names the song that plays. Note how long the first one after a start
+      takes, whether the song covers the reply, and what "próxima" plays next.
+      Nothing found: the log line "No song for …" says how many songs were
+      read; "No usable music library" means the list couldn't be.
+- [ ] A song from a USB stick, and one with "#" or "?" in its file name.
+- [ ] pausa / continua / próxima / anterior work with the unit's own player.
+- [ ] "toca Legião Urbana no Spotify" with Spotify off says it isn't available
+      and leaves the music alone.
 - [ ] "aumenta o volume", "volume cinquenta", "mudo" move the unit's volume
       and the vendor's volume bar follows; then turn the knob one step: does
       it continue from the new level? On a QF unit they move the MCU's volume

@@ -282,6 +282,33 @@ The app also receives `com.qf.action.update_radio_area`,
 `com.qf.action.radioTA.exit` and `com.qf.action.ACC_OFF`. It drives the
 tuner through `TunerManagerForExt`.
 
+## Music player and library
+
+Read in `QF_MusicPlayer.apk` (V1.00-202205051530, 2026-12-26) and by the
+android-auto project (`docs/diagnostics/functionality.md`, "Music player" and
+"The stock assistant and local music"). Not tried on the unit.
+
+- **The library** is the vendor scanner's (`carnetos.usbmedia`), a content
+  provider with no permission: `content://carnetos.usbservice.provider/AUDIO`.
+  Columns: `title`, `artist`, `album`, `genre`, `name`, `filePath`,
+  `folderPath`, `duration`, `deleteFlag` and more. The player reads it with
+  `deleteFlag = 0`. An unknown artist is empty, null or `<unknown>`. It covers
+  the internal memory and the USB sticks.
+- **Playing a file.** The player's screen
+  (`com.qf.musicplayer/.ui.MainActivity`, single task) takes the file from its
+  intent's data (`Uri.getPath()`) and plays it when it resumes. The stock
+  assistant broadcasts `com.qf.musicplayer.action.UPDATE_ACTION` with the
+  string `path` instead. All the receiver does with it is start that same
+  screen with `Uri.parse(path)`, so it needs the player already running, and
+  cuts a path at `#` or `?`. Vox starts the screen itself, with the path
+  escaped.
+- **What comes next.** The player looks the file up in the list it has loaded
+  and carries on from there, so "next" is the next one in that list, not the
+  same artist's. A file that is gone makes it skip ahead, if it can. The same
+  file already playing goes on; paused, it resumes.
+- **Play-from-search** (`MEDIA_PLAY_FROM_SEARCH`) it doesn't take. Its media
+  session takes media keys only.
+
 ## Cameras
 
 | Launcher label | Package / activity | What |
@@ -643,7 +670,7 @@ off again (unit, 2026-12-03).
 | `com.qf.backcar` | AUX / Front Camera | Cameras ([Cameras](#cameras)) |
 | `com.st.carkit360camera` | 360 Panorama | 360° cameras |
 | `com.qf.soundeffect` | DSP | Equalizer / sound |
-| `com.qf.musicplayer` | Music | Local music player |
+| `com.qf.musicplayer` | Music | Local music player ([Music player](#music-player-and-library)) |
 | `com.qf.keystudy` | KeyStudy | Steering-wheel key learning |
 | `com.qf.commonfunc` | General functional applications | Shared vendor functions (voice app list) |
 | `com.zjinnova.zlink` | ZLINK | CarPlay / Android Auto / mirroring ([Android Auto](#android-auto-and-carplay-zlink)) |
@@ -736,6 +763,9 @@ With `adb connect <ip>:9876`, then record the results above with the date:
       the next knob step starts.
 - [ ] `persist.sys.qf.adjust.volume`: `adb shell getprop persist.sys.qf.adjust.volume`.
 - [ ] Radio tuning: the `am broadcast` above, with the radio app open.
+- [ ] Music library: `adb shell content query --uri content://carnetos.usbservice.provider/AUDIO --projection title:artist:filePath --where "deleteFlag=0"`.
+      Are the files copied to `/sdcard/Music` in it, with their titles and
+      artists ([Music player](#music-player-and-library))?
 - [ ] Which camera each label opens on this unit.
 - [ ] The voice button with Retrobrax Vox chosen as default voice app.
 - [ ] `ACC_ON` / `ACC_OFF`: when they come around sleep. **2026-12-03:** the

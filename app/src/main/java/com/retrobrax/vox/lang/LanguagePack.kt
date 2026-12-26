@@ -46,6 +46,12 @@ interface Phrases {
     fun navigatingToSaved(place: SavedPlace): String
     fun playing(query: String): String
     fun noMusicApp(): String
+
+    /** Nothing in the unit's own music answers to [query]. */
+    fun notInLibrary(query: String): String
+
+    /** The driver named a music app that isn't installed, or is turned off. */
+    fun musicAppUnavailable(name: String): String
     fun volume(percent: Int): String
     fun appNotFound(name: String): String
     fun opening(name: String): String

@@ -2,9 +2,12 @@
 
 package com.retrobrax.vox.nlu
 
-/** Carries out a [Command]; returns what to say back (null = say nothing). */
+/**
+ * Carries out a [Command]; returns what to say back (null = say nothing). Suspends: some
+ * commands read a lot first (the music library), off the main thread.
+ */
 fun interface CommandExecutor {
-    fun execute(command: Command): String?
+    suspend fun execute(command: Command): String?
 }
 
 /**
