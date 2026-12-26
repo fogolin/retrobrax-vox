@@ -13,6 +13,9 @@ firmware.
 - **Firmware read:** the official full update package for the build the
   unit runs, `QF001.20261016.192119`, on 2026-12-02. Owner's observations on
   the unit: 2026-11-30 and 2026-12-01.
+- **Checked on the unit over ADB:** 2026-12-03, at the car, first with the
+  ignition on and then with the engine running (the manual project's
+  session). Those results are marked *unit, 2026-12-03*.
 - **Status:** everything marked *firmware* was read from the package and not
   yet tried on the unit. Check items below against the unit over ADB
   ([To confirm on the unit](#to-confirm-on-the-unit)) and record the results
@@ -24,19 +27,22 @@ firmware.
 
 | Item | Value | Source |
 | --- | --- | --- |
-| Android | **10 (API 29)**, security patch 2020-06-05 | firmware: `ro.build.version.release=10`, `ro.build.version.sdk=29` |
+| Android | **10 (API 29)**, security patch 2020-06-05 | firmware: `ro.build.version.release=10`, `ro.build.version.sdk=29`; unit, 2026-12-03 |
 | What About shows | Android 14 | owner. Not the real version: the vendor overrides the display |
 | Build | `QF001.20261016.192119`, built 2026-10-16 | firmware: `ro.build.display.id` |
 | Fingerprint | `ROCO/K706/K706:10/QP1A.190711.020/55446:user/release-keys` | firmware: update metadata |
 | Platform | `ro.board.platform=ums512` (UIS7862), `ro.qf.platform=7862`, `ro.qf.ota.channel=jituzj02`, `persist.sys.qf.product.name=jitu2` | firmware |
 | Build type | `user`, but `ro.debuggable=1`, `ro.secure=0` (a debug build) | firmware: `/system/etc/prop.default` |
-| Screen | 1024×600 landscape, density 160 (mdpi): 1024×600 dp | owner; firmware: `ro.sf.lcd_density=160`, `persist.sys.qf.lcd_density=160` |
+| Screen | 1024×600 landscape, density 160 (mdpi): 1024×600 dp | owner; firmware: `ro.sf.lcd_density=160`, `persist.sys.qf.lcd_density=160`; unit, 2026-12-03 (`wm size`, `wm density`) |
+| Top bar | Android's own status bar (a `STATUS_BAR` window, 65 px) holding the clock, voltage, volume, home and back. No navigation bar; the bezel has home and back too | unit, 2026-12-03 |
+| SELinux | **Permissive** | unit, 2026-12-03 (`getenforce`) |
 | GPU | OpenGL ES 3.2 | firmware: `ro.opengles.version=196610` |
-| WebView | **Chrome 88** (`com.google.android.webview` 88.0.4324.181, 2021). Chrome and Trichrome are preinstalled too; Play Store may have updated them | firmware: `/product/app/WebViewGoogle/` |
+| WebView | **Chrome 88** (`com.google.android.webview` 88.0.4324.181, 2021) in the firmware. Chrome and Trichrome are preinstalled too. On the owner's unit Play had updated it to **157.0.8103.50** | firmware: `/product/app/WebViewGoogle/`; unit, 2026-12-03 |
 | Bluetooth | An **external module** carries calls and music: `persist.sys.is.ext.bt=true`, `persist.sys.btmodel.choose=sd8761` ([Bluetooth](#bluetooth)) | firmware |
 | MCU | `QF05.V02.11.20250311.004121.05` | owner |
 | MCU variant | `QF05-11.3.2025-BU32107,TEF6686(NXP)-004121`: ROHM BU32107 audio processor, NXP TEF6686 tuner | owner's MCU version matched to the XDA firmware list |
 | Sleep | `persist.sys.qf.use_sleep_mode=true`: ignition off probably sleeps instead of shutting down | firmware |
+| Sensors | GPS (on; no fix inside a garage), a magnetometer but no accelerometer, a temperature sensor of its own, and a SIM modem | unit, 2026-12-03 |
 
 **For apps:** target API 29 at most as `minSdk`. An APK with `minSdk` 34
 does not install. Android 10 behaviour applies:
@@ -51,7 +57,14 @@ does not install. Android 10 behaviour applies:
 - no `LocaleManager` (API 33), `WindowManager.currentWindowMetrics` (API 30)
   or `Context.RECEIVER_EXPORTED` (API 33);
 - web pages in a WebView get Chrome 88: no top-level `await` (89), no `:has()`
-  (105). three.js needs WebGL2, which the GPU supports.
+  (105). three.js needs WebGL2, which the GPU supports. Play updates the
+  WebView where the unit is signed in (157 on the owner's unit);
+- the top bar hides like any status bar: `WindowInsetsControllerCompat`
+  `hide(systemBars())` with `BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE` gives a full
+  1024×600 screen, a swipe down shows the bar for a moment, and the bezel
+  keys still go home and back (unit, 2026-12-03);
+- an app can tell it runs on the unit by `com.qf.framework` being installed
+  (declare it under `<queries>`).
 
 ## ADB
 
@@ -71,6 +84,19 @@ listed, and none of the 47 factory settings is an ADB toggle (owner,
 adb connect <unit-ip>:9876      # IP: Settings → Wi-Fi → the connected network
 adb devices                     # lists it as "device"
 ```
+
+**On the owner's unit the properties weren't enough** (unit, 2026-12-03):
+
+| Step | What happened |
+| --- | --- |
+| `adb connect <unit-ip>:9876`, then `:5555` | Refused on both. Other open ports (1555, 3152, 7722, 22342, 29665, 34509, 39987, 49161, 57677) are not ADB |
+| Factory code `114477` | Toast "关闭开发者选项" (developer options off): they were on already. Typed again: "打开开发者选项" (on) |
+| Factory code `77889912` | Toast "切换USB为device模式" (USB to device mode), and the unit restarted |
+| `adb connect <unit-ip>:9876` | Connected: model `K706`, `uid=0(root)`, no authorization prompt |
+
+So `adbd` only came up once `77889912` had set `adb_enabled=1`. That code
+also cuts the unit's USB devices; [USB mode](#usb-mode) restores them with
+ADB kept on.
 
 XDA reports the same for QF001 firmwares, and names an engineer-menu code,
 `4455`, in the factory settings password box
@@ -102,7 +128,7 @@ current state before trying one, and **never type the ones marked danger**.
 | `2687016` | Factory settings, another level (`onFactorySetting(2)`) |
 | `4455` | Engineer mode |
 | `114477` | Show / hide developer options |
-| `77889912` / `99887712` | USB device mode with developer options and ADB on / back to host mode with them off |
+| `77889912` / `99887712` | USB device mode with developer options and ADB on / back to host mode with them off ([USB mode](#usb-mode)) |
 | `789789` | The CAN app's raw data trace screen ([CAN box](#can-box)) |
 | `51111` / `15555` | Bluetooth: Android's own only / the external `sd8761` module ([Bluetooth](#bluetooth)) |
 | `20231006` / `20231007` | "Double Bluetooth" (module and Android's own) on / off |
@@ -130,6 +156,30 @@ Others in the code, untraced: `5544` (SGPS), `6655` (test), `456456`
 `12457800` / `87542100` (MPU mode), `20247777` / `77772024`, `20250707`,
 `20250911`, `20251111` (iperf), `12212332` (pointer location), `14444` /
 `41111` (Bluetooth PCM debug), `996633` (export touch config).
+
+### USB mode
+
+`77889912` and `99887712` go through `FactoryPasswordManager.onDevice`
+(*firmware*): `77889912` turns on developer options, `adb_enabled`,
+`persist.sys.qf.usb.debug` and USB **device** mode; `99887712` turns all of
+them off and puts the port back in **host** mode.
+
+In device mode the unit sees no USB device: `/sys/bus/usb/devices` lists only
+the root hub, so a USB stick (the 360° camera's recordings, logo files, APKs)
+and USB dongles such as a TPMS receiver vanish (unit, 2026-12-03).
+
+The mode is one file, from `android.qf.os.QFNodePath.getUsbModePath`
+(`framework.jar`). Writing `host` to it as root brings USB back and leaves
+ADB on, since ADB runs over Wi-Fi (unit, 2026-12-03):
+
+```sh
+adb shell cat /sys/devices/platform/soc/soc:aon/5fff0000.usb/musb_mode   # device | host
+adb shell 'echo host > /sys/devices/platform/soc/soc:aon/5fff0000.usb/musb_mode'
+```
+
+Not traced: whether `persist.sys.qf.usb.debug=true` puts the port back in
+device mode after a full reboot. If a stick disappears again, write `host`
+again, or type `99887712` (which also turns ADB off).
 
 ## Volume
 
@@ -256,7 +306,10 @@ Opening them from an app (*firmware*):
 - **Right camera:** `com.qf.action.USER_BACK_CAM` with int extra `data`
   (1 open, 0 close), or `com.qf.action.RIGHT_CAMERA_OPEN` / `_CLOSE`. The CAN
   app picks one of the two depending on a mode.
-- **Reverse state:** the system property `sys.qf.backcar_state`.
+- **Reverse state:** the system property `sys.qf.backcar_state`. Reverse
+  also sends key codes 289 (in) and 328 (out) (unit, 2026-12-03).
+- **At engine start** the unit opens the 360° app by itself for about 4 s,
+  then goes back to the app that was in front (unit, 2026-12-03).
 
 ## Voice key and the stock assistant
 
@@ -309,6 +362,13 @@ system property (*firmware*, `com.qf.carsettings`):
 
   **Being the chosen voice app (or OBD app) is how a third-party app
   survives in the background.**
+- **On the owner's unit** (unit, 2026-12-03): OBD `com.ovz.carscanner`
+  (Car Scanner), TPMS `com.syt.tmps`, voice **`com.zjinnova.zlink`
+  (ZLINK, the Android Auto / CarPlay app)**. The owner then gave the OBD slot
+  to the manual project's app (SW4 Companion), so it can open itself when the
+  car starts. Choosing Retrobrax Vox as the voice app takes that slot from
+  ZLINK: check that wireless Android Auto still comes back after a long sleep
+  (ZLINK may also be on the built-in white list; not traced).
 
 ## Vehicle signals
 
@@ -326,12 +386,33 @@ start.
 | Headlights | `com.qf.action.headlight_state`, boolean extra `extra_headlight_state` (`onHeadlight`) | `sys.qf.vehicle.headlight_state` |
 | Reverse | `com.qf.action.BACKCAR_START` / `BACKCAR_STOP` | `sys.qf.backcar_state` |
 | About to sleep | `com.qf.action.READY_GO_SLEEP` | — |
-| Hand brake | — | `Settings.Global` `qf.vehilce.handbrake` (sic): the MCU's raw byte, meaning unverified (`McuManagerService.onHandBrakeInfoChanged`) |
+| Hand brake | — | `Settings.Global` `qf.vehilce.handbrake` (sic): the MCU's raw byte, meaning unverified (`McuManagerService.onHandBrakeInfoChanged`). `1` with the ignition on (unit, 2026-12-03) |
+| Supply voltage | — (none: poll it) | `sys.qf.update_battery_power`, in tenths of a volt: `118` is 11.8 V, the figure in the status bar (unit, 2026-12-03) |
+| App in front | — | `sys.qf.top_pkg_name` (package), `sys.qf.current.activity` (unit, 2026-12-03) |
 
 Two more `Settings.Global` keys from the same library: `qf.vehilce.ampVol`
 and `qf.vehilce.steerType`.
 
-The CAN box adds richer data where the car has it ([CAN box](#can-box)).
+These properties are `system_prop` and SELinux is permissive, so an app
+reads them by running `getprop <name>` (unit, 2026-12-03).
+
+**With the engine running** (unit, 2026-12-03, a 2010 Hilux SW4). A watcher
+recorded every system property and `Settings.Global` change every 2 s, with
+logcat, while the owner started the engine and went through the lights, hand
+brake, reverse, the wheel keys, a door and the steering wheel:
+
+| Event | What changed |
+| --- | --- |
+| Cranking | Ignition drops for about 3 s (`sys.qf.is.acc.on` false, `ACC_OFF`, then `ACC_ON`). Bluetooth and the MCU link (`sys.xl.mcuSeral.ok`) go down; the voltage dips 11.8 → 11.1 V |
+| Engine running | The 360° app opens by itself for about 4 s ([Cameras](#cameras)) |
+| Charging | `sys.qf.update_battery_power` climbs 12.0 → 13.1 V within a minute, then holds 12.7–13.1 V at idle. Read at the unit, after its wiring |
+| Headlights | `sys.qf.vehicle.headlight_state` true / false, at once |
+| Reverse | `sys.qf.backcar_state` true / false; key codes 289 (in) and 328 (out) |
+| Wheel keys | Key events 293 / 294 (volume up / down, the vendor's codes), 87 / 88 (`KEYCODE_MEDIA_NEXT` / `PREVIOUS`) and 3 (home). They come from the wheel's resistor ladder through the MCU (`KeyStudyManager`, analog values), **not** from the CAN box |
+| Hand brake, a door, steering | Nothing: no property, setting or log line changed |
+
+The CAN box adds richer data where the car has it ([CAN box](#can-box)); in
+this car it added none.
 
 ## Vendor broadcasts seen in the code
 
@@ -387,6 +468,33 @@ The factory codes switch modes ([Factory codes](#factory-codes)):
 | `20231011` / `20231012` | Double Bluetooth plus A2DP routing (`persist.sys.qf.use.a2dp_route`) on / off |
 | `51111` | Android's own Bluetooth only (`is.ext.bt=false`, model `default`) |
 | `15555` | Back to the external module |
+
+## Android Auto and CarPlay (ZLINK)
+
+`com.zjinnova.zlink` (ZLINK) runs wired and wireless Android Auto and CarPlay
+(`ro.qf.carplay.type=zj`). What the owner's unit holds (unit, 2026-12-03, no
+session running):
+
+- `Settings.System`: `ZLINK_CONNECT_TYPE=Zlink`, `ZLINK_CONN_BG=true`,
+  `allowAutoBootAndroidAuto=1`, `allowAutoBootCarplay=1` (ZLINK brings
+  itself to the front when a phone connects);
+- properties: `persist.zlink.bgconn.state=true`, `rw.zlink.bt.name` (the
+  Bluetooth name the phone sees), `persist.zlink.config.*`;
+- broadcasts: `com.zjinnova.zlink.action.POWER_ON` / `POWER_OFF`;
+- it holds the voice slot ([App slots](#app-slots-and-the-background-cleaner)).
+
+**Wireless Android Auto brings its own Wi-Fi** (owner, 2026-12-03). It
+doesn't use the phone's hotspot: when it connects, the unit runs its own
+Wi-Fi network and the phone joins it, leaving the hotspot. A computer on the
+hotspot then loses ADB to the unit. To see what happens during a session,
+start a recorder on the unit first, detached from the ADB shell
+(`nohup sh <script> &`, as root): a loop that writes `getprop`, the app in
+front, `ip addr` and `netstat` whenever they change, plus `logcat -f`. Collect
+its files over ADB once the hotspot is back.
+
+Which property or broadcast says "a phone is projecting now", even with ZLINK
+behind another app, is not known yet. Until then, ZLINK in front
+(`sys.qf.top_pkg_name`) is the only sign.
 
 ## CAN box
 
@@ -498,6 +606,31 @@ and stability control. The profile the unit uses,
 wheel keys, perhaps speed and rpm, and little else, until a capture shows
 otherwise.
 
+**The capture: nothing** (unit, 2026-12-03). The app's settings say
+`KeyCanProvider=canprovider_simple_2e`, Toyota, `fortuner_15_all`
+(`com.qf.vehicle` shared preferences; feature switches only, no live data).
+With the engine running and the owner going through lights, doors, reverse
+and the wheel keys, the data trace (`789789`) showed:
+- *Receber* (box → unit): empty the whole time;
+- *Encaminhar* (unit → box): only the unit's own frames, `2E C4 01 0C` /
+  `0D` (the volume level, 12 / 13) and, at ignition off, `2E C0 08 05 40 …`
+  and `2E C8 08 00 00 20 00 20 00 20 00`.
+
+Either the box isn't wired to the car's CAN, or it doesn't speak to this car
+under that profile. Either way this car gives the unit no speed, rpm, doors
+or steering angle; the wheel keys come through the MCU instead
+([Vehicle signals](#vehicle-signals)).
+
+The dash display above the radio (Toyota's accessory meter) reads the
+outside-temperature sensor itself and computes range and consumption. It
+passes the temperature only to the A/C panel and the instrument cluster, so
+neither the CAN box, the unit nor the OBD port sees those values.
+
+The trace screen's *Impressão de…* button starts the vendor's log saver
+(`init.svc.savelog`, writing to `/sdcard/log/`) and Bluetooth packet logging
+(`persist.suding.bt.snoop.enable=1`); leaving the trace screen turns both
+off again (unit, 2026-12-03).
+
 ## Vendor apps
 
 | Package | Label | Role |
@@ -513,11 +646,50 @@ otherwise.
 | `com.qf.musicplayer` | Music | Local music player |
 | `com.qf.keystudy` | KeyStudy | Steering-wheel key learning |
 | `com.qf.commonfunc` | General functional applications | Shared vendor functions (voice app list) |
-| `com.zjinnova.zlink` | ZLINK | CarPlay / Android Auto / mirroring |
+| `com.zjinnova.zlink` | ZLINK | CarPlay / Android Auto / mirroring ([Android Auto](#android-auto-and-carplay-zlink)) |
+| `com.android.launcher.star.blue` | Launcher | Home screen ([Launcher icons](#launcher-icons)) |
 | `com.android.settings` | Settings | Android settings (shows "14") |
 | `com.google.android.webview` | Android System WebView | Chrome 88 in the firmware |
 
 Google apps are preinstalled (Play Store, Play services, Chrome, Google TTS).
+
+## Launcher icons
+
+The launcher (`com.android.launcher.star.blue`, a Launcher3 fork) draws
+every app outside its built-in list small, centred on a white plate
+(`com.android.launcher3.Utilities.create3rdIconBitmap`, with a size rule for
+product `jitu2`). Only the built-in list (`Constants.DEFAULT_APP_PKG_ARRAY`:
+YouTube, Play Store, `com.qf.bluetooth`, `com.qf.videoplayer`,
+`com.qf.carsettings`) gets full-tile art, and nothing in an app can join it
+(unit, 2026-12-03).
+
+So a dark or coloured icon shows as a small square inside a white frame. An
+icon with a white background merges with the plate. Since the unit runs
+Android 10, unqualified resources can carry the white icon for the unit and
+`-v30` resources the normal one for phones.
+
+## Boot logo
+
+The picture shown at power-up is a BMP in the `logo` partition
+(`/dev/block/by-name/logo`, 8 MB). The vendor's logo menu
+(`com.qf.carsettings`, `activity.FactoryLogoSettingsActivity.initData`)
+lists:
+- the built-in logos in `/great/logo/`;
+- `.bmp` files at the root of any USB stick (`utils.BitmapUtils.getLogoFromAllUsb`);
+- `.bmp` files in **`/data/QF/protect_dir/custom_logo/`**
+  (`getLogoFromCustomDir`, checked by `checkLogoFormat`).
+
+Choosing one copies the file as it is and writes it to the partition with
+`dd` (`EmmcManager.emmc_exec`); `persist.sys.bootlogo_id` keeps the choice.
+`/system/bin/update_bootlogo.sh` is the other path in: it turns a JPEG named
+by `persist.sys.bootlogo_key` into a 256-colour BMP and writes it the same
+way (unit, 2026-12-03).
+
+A logo kept only on a USB stick drops out of the menu when the stick isn't
+seen, for example in USB device mode ([USB mode](#usb-mode)). Copying the BMP
+into `custom_logo/` (root, over ADB) keeps it listed without the stick.
+Save the partition (`dd if=/dev/block/by-name/logo of=…`) before writing it
+by hand.
 
 ## Firmware updates
 
@@ -557,8 +729,8 @@ control.
 
 With `adb connect <ip>:9876`, then record the results above with the date:
 
-- [ ] ADB connects as root: `adb shell id` shows `uid=0`.
-- [ ] Android version: `adb shell getprop ro.build.version.sdk` gives `29`.
+- [x] ADB connects as root: `adb shell id` shows `uid=0`. **2026-12-03:** yes, but port 9876 only answered after `77889912` ([ADB](#adb)).
+- [x] Android version: `adb shell getprop ro.build.version.sdk` gives `29`. **2026-12-03:** `29`.
 - [ ] MCU volume from an app: Retrobrax Vox "volume cinquenta" (pt) /
       "volume fifty" (en). Check whether the vendor bar shows it, and where
       the next knob step starts.
@@ -566,14 +738,19 @@ With `adb connect <ip>:9876`, then record the results above with the date:
 - [ ] Radio tuning: the `am broadcast` above, with the radio app open.
 - [ ] Which camera each label opens on this unit.
 - [ ] The voice button with Retrobrax Vox chosen as default voice app.
-- [ ] `ACC_ON` / `ACC_OFF`: when they come around sleep.
+- [ ] `ACC_ON` / `ACC_OFF`: when they come around sleep. **2026-12-03:** the
+      starter drops the ignition for about 3 s (`ACC_OFF`, then `ACC_ON`);
+      around sleep still to see.
 - [ ] `PHONE_CALL_START` / `PHONE_CALL_END` on an incoming and an outgoing
       call, through the module and through ZLINK; `getprop sys.qf.call_state`.
-- [ ] `headlight_state` with the lights on and off; `getprop sys.qf.vehicle.headlight_state`.
-- [ ] WebView version on the unit: `adb shell dumpsys package com.google.android.webview | grep versionName`.
+- [x] `headlight_state` with the lights on and off; `getprop sys.qf.vehicle.headlight_state`. **2026-12-03:** follows the switch at once.
+- [x] WebView version on the unit: `adb shell dumpsys package com.google.android.webview | grep versionName`. **2026-12-03:** 157.0.8103.50 (Play updated it).
 - [ ] Bluetooth: does an app see `BluetoothAdapter` and its paired devices with the external module in charge?
-- [ ] CAN box: factory code `789789` (data trace) while pressing the wheel keys, opening a door and turning the lights on; which frame types arrive.
+- [x] CAN box: factory code `789789` (data trace) while pressing the wheel keys, opening a door and turning the lights on; which frame types arrive. **2026-12-03, 2010 SW4:** none ([CAN box](#can-box)).
 - [ ] A sideloaded app appears in the voice and OBD pickers, and survives the background cleaner once chosen.
+- [ ] ZLINK: what shows an Android Auto session while ZLINK is behind another app ([Android Auto](#android-auto-and-carplay-zlink)).
+- [ ] With ZLINK out of the voice slot, does wireless Android Auto still come back after a long sleep?
+- [ ] After a full reboot, is the USB port back in device mode ([USB mode](#usb-mode))?
 
 ## References
 
@@ -598,6 +775,9 @@ With `adb connect <ip>:9876`, then record the results above with the date:
   - `/system/priv-app/QF_Bluetooth/` (`com.qf.bluetooth`): `utils.BluetoothUtils`, `com.qf.btsdk.receiver.BTReceiver`
   - `/system/priv-app/QF_Canbus/` (`com.qf.vehicle`): `service.ICanBusServiceFeature`, `band.toyota.parse.xp.ToyotaDataParser`, `supplier.xp.XpVehicleDataRuleHead2E`
   - `/system/priv-app/QF_CarSettings/`: `fragment.FactorySetFragment`, `manager.FactoryPasswordManager`, `utils.KillApps`, `utils.Tools`
-  - `/system/framework/framework.jar`: `android.qf.mcu.IMcuManager`
+  - `/system/framework/framework.jar`: `android.qf.mcu.IMcuManager`, `android.qf.os.QFNodePath`
+  - `/system/priv-app/QF_CarSettings/`: `activity.FactoryLogoSettingsActivity`, `utils.BitmapUtils`
+  - `/system/bin/update_bootlogo.sh`
+  - The launcher, `com.android.launcher.star.blue`: `com.android.launcher3.Utilities`, `Constants`
   - `/system/app/BirdviewHD_ZR/` (`com.st.carkit360camera`)
   - `/product/app/WebViewGoogle/`

@@ -83,3 +83,12 @@ English, with room for more languages and for optional online features later.
   mode, so the mic now also pauses on the vendor's `PHONE_CALL_START` /
   `END` broadcasts; `HEAD_UNIT.md` says to choose Vox as the default voice
   app, which also spares it from the vendor's background cleaner.
+- The unit checked over ADB (2026-12-03, the manual project's session at
+  the car), in `FINDINGS.md`: ADB answered only after factory code
+  `77889912`, and a USB mode file gives USB back with ADB kept; the supply
+  voltage and the app in front are system properties; what happens at
+  engine start (a 3 s ignition drop, the 360° app for 4 s); the wheel keys
+  come through the MCU, and the CAN box sends nothing on the 2010 SW4;
+  ZLINK holds the voice slot, and wireless Android Auto moves the phone
+  onto the unit's own Wi-Fi; the launcher's white icon plate; where the
+  boot logo lives.
