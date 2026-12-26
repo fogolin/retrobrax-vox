@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="app_name">Vox Bench</string>
+    <string name="intro">Carro parado. No Vox, toque em Parar antes.</string>
+    <string name="person">Pessoa %1$d</string>
+    <string name="record_quiet">Gravar, motor desligado</string>
+    <string name="record_engine">Gravar, motor e ar ligados</string>
+    <string name="stop">Parar</string>
+    <string name="read_it">Leia… (%1$d de %2$d)</string>
+    <string name="say_it">Fale agora (%1$d de %2$d)</string>
+    <string name="recorded">Gravado.</string>
+    <string name="stopped">Parado. Grave de novo para recomeçar.</string>
+    <string name="level">Mais alto: %1$.0f dB</string>
+    <string name="measure">Medir</string>
+    <string name="cancel">Cancelar</string>
+    <string name="running">Medindo %1$s (%2$d de %3$d). Fique nesta tela.</string>
+    <string name="no_models">Nenhum modelo aqui ainda: scripts/bench.sh send</string>
+    <string name="clips">Áudios: %1$s</string>
+    <string name="row">%1$s ×%2$d: %3$d de %4$d certos · espera %5$.1f s (até %6$.1f) · durante a fala %7$.0f %% · %8$d MB · carrega em %9$.1f s</string>
+    <string name="row_going">%1$s: %2$d de %3$d…</string>
+    <string name="row_failed">%1$s: terminou antes da hora (memória?), depois de %2$d de %3$d</string>
+</resources>

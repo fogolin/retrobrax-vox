@@ -24,3 +24,6 @@ recordings/
 *.jks
 *.keystore
 *.p12
+
+# The bench's speech library (scripts/bench.sh fetch)
+bench/libs/

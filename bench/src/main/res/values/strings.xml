@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="app_name">Vox Bench</string>
+    <string name="intro">Parked. In Vox, tap Stop first.</string>
+    <string name="person">Person %1$d</string>
+    <string name="record_quiet">Record, engine off</string>
+    <string name="record_engine">Record, engine and fan on</string>
+    <string name="stop">Stop</string>
+    <string name="read_it">Read it… (%1$d of %2$d)</string>
+    <string name="say_it">Say it now (%1$d of %2$d)</string>
+    <string name="recorded">Recorded.</string>
+    <string name="stopped">Stopped. Record again to start over.</string>
+    <string name="level">Loudest: %1$.0f dB</string>
+    <string name="measure">Measure</string>
+    <string name="cancel">Cancel</string>
+    <string name="running">Measuring %1$s (%2$d of %3$d). Stay on this screen.</string>
+    <string name="no_models">No models here yet: scripts/bench.sh send</string>
+    <string name="clips">Clips: %1$s</string>
+    <string name="row">%1$s ×%2$d: right: %3$d of %4$d · wait %5$.1f s (up to %6$.1f) · while speaking %7$.0f %% · %8$d MB · loads in %9$.1f s</string>
+    <string name="row_going">%1$s: %2$d of %3$d…</string>
+    <string name="row_failed">%1$s: ended early (memory?), after %2$d of %3$d</string>
+</resources>

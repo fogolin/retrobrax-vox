@@ -149,6 +149,50 @@ command, the source and gain setting. Replay them on a PC
 `listen-bench.py --lang pt-BR discovery/captures/*.wav`. They are your voice:
 they stay in `discovery/` (git-ignored); turn the setting off when done.
 
+## Measuring recognizers
+
+Which speech recognizer understands the driver best on this unit, and how long
+each takes. **Vox Bench** (`bench/`) is an app of its own, never released: it
+records the driver reading the phrases, then runs every recognizer over them,
+one at a time in a process of its own, with Vox's gain before and Vox's rules
+judging the answer. What the PC already showed:
+[TESTING.md](TESTING.md#recognizers-compared).
+
+At home, once (about 1.4 GB of models in `~/.cache/vox-bench`, outside the
+repo, each checked by its sha256 in `scripts/bench-models.txt`):
+
+```sh
+scripts/bench.sh fetch
+```
+
+At the car, parked, with the laptop on the unit's Wi-Fi ("ADB" above):
+
+```sh
+scripts/bench.sh send <unit-ip>    # the app, the models, the synthetic clips; once
+scripts/bench.sh open <unit-ip>    # closes Vox (it holds the microphone), opens Vox Bench
+```
+
+1. **Pessoa 1** is whoever speaks; tap it for another person.
+2. Engine off: **Gravar, motor desligado**. Read each phrase when it turns
+   green; 20 phrases, about 2 minutes. **Do it twice**: a second reading is
+   what a voice profile (ROADMAP M3) is tried on.
+3. Engine and fan on: **Gravar, motor e ar ligados**, twice too.
+4. **Medir**, and stay on that screen. The table fills in as each recognizer
+   ends: phrases right, the wait after the phrase, memory, time to load.
+   At most 4 minutes each. All of them took 10 minutes on an emulator with 40
+   clips; expect 10 to 20 here with four readings (*assumed*). Once somebody has
+   read, the synthetic clips are left out.
+   For real conditions let Viso show and record meanwhile.
+5. Back on the laptop:
+
+```sh
+scripts/bench.sh pull <unit-ip>    # results and recordings into recordings/ (git-ignored: it is a voice)
+scripts/bench-report.py recordings/bench-<date> --phrases    # what each one wrote
+scripts/bench.sh remove <unit-ip>  # when done: the app, 1.4 GB of models and the recordings
+```
+
+Open Vox again afterwards.
+
 ## First session in the car
 
 The commands for the first visit, in order. Bring the laptop with the repo and

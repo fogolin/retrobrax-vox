@@ -151,6 +151,44 @@ Limits: a synthetic voice is not the driver's, the PC runs Vosk 0.3.45
 to find and compare, then confirm with recordings from the car; add only
 mishearings seen there, each with a `CommandParserTest` line.
 
+## Recognizers compared
+
+2026-12-26, on a PC: 18 driver's phrases, three Brazilian Piper voices, each
+clean and with cabin-like noise at 5 dB, two threads. "Right" is Vox's own
+rules, app names and song matching reaching what was meant; the rules were
+written around Vosk's mistakes, which favours it.
+
+| Recognizer | Clean, of 54 | Noise, of 54 | Peak RAM | Work per second of speech | Licence |
+| --- | --- | --- | --- | --- | --- |
+| Vosk small pt 0.3 (today's) | 25 | 19 | 0.2 GB | 0.48 s | Apache-2.0 |
+| **Parakeet Ultra** int8 | **42** | **35** | 0.8 GB | 0.12 s | CC BY 4.0 |
+| Parakeet v3 int8 | 40 | 34 | 0.9 GB | 0.10 s | CC BY 4.0 |
+| GigaAM Multilingual v2 int8 | 43 | 35 | 1.9 GB | 0.57 s | MIT |
+| Nemotron 3.5 streaming int8, held to pt-BR | 35 | 22 | 1.0 GB | 0.49 s | OpenMDW 1.1 |
+| NVIDIA FastConformer pt int8 | 34 | 23 | 0.3 GB | 0.04 s | CC BY-NC 4.0: not usable |
+| TranscribePsy 250M int8 | 31 | 21 | 0.5 GB | 0.07 s | Apache-2.0 |
+| Parakeet Redux int4 / int8 | 29 / 27 | 21 / 12 | 0.5 / 0.8 GB | 0.21 / 0.13 s | CC BY 4.0 |
+| Whisper small / base int8 | 29 / 20 | 20 / 11 | 0.9 / 0.4 GB | 0.58 / 0.17 s | Apache-2.0 |
+| Rumble 2 Flash int8 | 17 | 14 | 1.0 GB | 0.21 s | Apache-2.0 |
+
+- GigaAM is as good as Parakeet Ultra, but needs more memory than the unit has
+  free (1.3 GB, 13 minutes after a start).
+- Parakeet guesses the language: one voice came out in Russian or English now
+  and then. Nemotron can be held to Portuguese.
+- Favouring app and artist names while decoding (hotwords, 18 or 131 of them)
+  changed one phrase in 108.
+- No recognizer got "toca Djavan no Spotify".
+- Cohere Transcribe 2.0 Nano holds a language too, but doesn't run in
+  sherpa-onnx 2.0.4 (it is newer): try it again with the next release. ZIPA
+  writes phonemes, not words. Moonshine has no Portuguese of its own.
+- The unit's GPU and DSP are no help (measured with Retrobrax Viso, 2026-12-23,
+  in the android-auto notes): the GPU is no faster than the processor and takes
+  frames from the cameras' recording; the DSP runs none of the models tried.
+
+Next: the same on the unit, with the driver's voice
+([HEAD_UNIT.md](HEAD_UNIT.md#measuring-recognizers)). `bench/synth.py` makes the
+synthetic clips.
+
 ## False wakes
 
 `scripts/wake-bench.py` (M3) plays recordings through the wake recognizer the
