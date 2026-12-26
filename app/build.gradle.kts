@@ -5,8 +5,9 @@ import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    // AGP 9 compiles Kotlin itself (built-in Kotlin); the Kotlin version is the
+    // one pinned in ../build.gradle.kts.
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlinx.kover")
 }
 
@@ -26,7 +27,7 @@ val releaseKeystore: String? = System.getenv("VOX_KEYSTORE_FILE")?.takeIf { it.i
 
 android {
     namespace = "com.retrobrax.vox"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.retrobrax.vox"
@@ -103,10 +104,10 @@ kover {
         }
         variant("debug") {
             verify {
-                // Measured 2026-12-02: lines 100%, branches 82.9%.
+                // Measured 2026-12-02 (AGP 8 and again on AGP 9): lines 100%, branches 82.9%.
                 rule {
                     minBound(95, CoverageUnit.LINE)
-                    minBound(80, CoverageUnit.BRANCH)
+                    minBound(82, CoverageUnit.BRANCH)
                 }
             }
         }
@@ -114,11 +115,11 @@ kover {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.17.0")
-    implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation("androidx.lifecycle:lifecycle-service:2.9.4")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("androidx.lifecycle:lifecycle-service:2.11.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // Offline speech recognition. Brings JNA (as an AAR) with it.
     implementation("com.alphacephei:vosk-android:0.3.75")

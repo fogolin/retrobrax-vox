@@ -45,7 +45,7 @@ Then follow [First run](docs/operations/HEAD_UNIT.md#first-run): microphone,
 
 ## Build
 
-Requirements: JDK 17+ and the Android SDK (compileSdk 36), or Android Studio.
+Requirements: JDK 17+ and the Android SDK (compileSdk 37), or Android Studio.
 
 ```bash
 scripts/install-hooks.sh       # once: commit-message hook

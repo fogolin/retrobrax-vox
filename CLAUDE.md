@@ -39,9 +39,9 @@ run on the head unit.
   older. The Toyota look stays in `src/debug`, never in a release.
 - **Every app we look for is declared under `<queries>`** in the manifest
   (Android 11+ hides undeclared apps; it fails silently).
-- Pinned toolchain (AGP 8.13.0, Kotlin 2.3.21, Kover 0.9.9, Gradle 8.14.3
-  with sha256, Vosk 0.3.75, model zips by sha256, actions by commit SHA):
-  upgrade on purpose, together.
+- Pinned toolchain (AGP 9.5.3, Kotlin 2.5.0, Kover 0.9.11, Gradle 9.9.4 with
+  sha256, compileSdk 37, Vosk 0.3.75, model zips by sha256, actions by commit
+  SHA): upgrade on purpose, together.
 - Tests never hit the network. Lint warnings are errors; Kotlin warnings are
   errors. Coverage floors (`nlu`, `lang`) only go up.
 - Never commit signing keys or `discovery/` output; settings hold the user's
@@ -75,7 +75,7 @@ run on the head unit.
 
 - Local builds need a full JDK 17+ (`javac`); on this machine the system Java
   is a JRE, use `JAVA_HOME=~/.jdks/jbr-21.0.11`. `local.properties` points at
-  `~/Android/Sdk` (compileSdk 36 is installed there).
+  `~/Android/Sdk` (compileSdk 37 is installed there).
 - The pt small model has no "hey": its wake phrases are "oi vox", "ok vox",
   "ei vox", "hei vox". "ei" is mostly swallowed by the grammar recognizer
   ("vox" alone comes out); "oi"/"ok" trigger reliably (listening bench,
@@ -90,6 +90,11 @@ run on the head unit.
   folded text. `Utterance` keeps both forms index-aligned.
 - Vosk small models aren't in the repo (~120 MB): without
   `scripts/fetch-models.sh` the app builds and says the model is missing.
+- AGP 9 has built-in Kotlin: the app module must not apply
+  `org.jetbrains.kotlin.android` (the build fails). The root build declares
+  it `apply false`, which is what pins the Kotlin version.
+- Gradle 9.6+ refuses AGP 8, and AGP 9.5's lint rejects lifecycle 2.9's lint
+  checks: toolchain upgrades come with their knock-ons, in one PR.
 - Android 14+ won't start a microphone service from BOOT_COMPLETED;
   `BootReceiver` logs and gives up there. The owner's unit is Android 10
   (API 29) whatever About says, so it works there.
