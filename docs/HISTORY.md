@@ -118,6 +118,8 @@ English, with room for more languages and for optional online features later.
   the placeholder "V". Two columns on a head unit, one on a narrow screen. A
   second look, Toyota (the SW4 Companion's), for the owner's car, in debug
   builds only. Seen on an emulator shaped like the unit, not on the unit yet.
+  Settings then moved to the rail's foot, as in SW4 Companion, at the owner's
+  ask.
 - "toca …" plays the unit's own music (2026-12-26): it only knew Spotify,
   which the owner doesn't use, and the vendor's player takes no search. On QF
   units Vox now reads the vendor's library, finds the song by title, artist or

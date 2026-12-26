@@ -25,13 +25,19 @@
             android:layout_height="52dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
-            android:layout_marginBottom="20dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_vox" />
+
+        <!-- Settings sits at the rail's foot, as in SW4 Companion. -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="64dp"
+            android:layout_marginBottom="16dp"
             android:background="@drawable/bg_rail_item"
             android:contentDescription="@null"
             android:scaleType="center"
