@@ -44,7 +44,7 @@ run on the head unit.
   SHA): upgrade on purpose, together.
 - Tests never hit the network. Lint warnings are errors; Kotlin warnings are
   errors. Coverage floors (`nlu`, `lang`) only go up.
-- Never commit signing keys or `discovery/` output; settings hold the user's
+- Never commit signing keys, `discovery/` output or `recordings/` audio; settings hold the user's
   addresses and stay on the device (no backup).
 
 ## Conventions (same as the Bits repos)
@@ -69,6 +69,7 @@ run on the head unit.
 `scripts/fetch-models.sh [id]` · `scripts/test-scripts.sh` ·
 `scripts/listen-bench.py` ·
 `scripts/adb-discovery.sh [--keys]` · `scripts/release-plan.sh` ·
+`scripts/wake-bench.py --lang <id> <wav>…` (false wakes; needs `vosk`) ·
 `scripts/install-hooks.sh`.
 
 ## Gotchas

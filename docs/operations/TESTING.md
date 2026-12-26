@@ -36,7 +36,7 @@ with `sdk.dir`.
 | `.../stt/CaptureStoreTest.kt` | WAV header and samples, notes file, keeps the newest, clear | JVM | 2 |
 | `.../ui/LooksTest.kt` | Read from the resources: every look fills in every role, texts at 4.5:1 and controls at 3:1, nothing of the Toyota look in `src/main` | JVM | 3 |
 | `.../ui/LampTest.kt` | The lamp of each state: green only while Vox can hear | JVM | 2 |
-| `scripts/test-scripts.sh` | `check-subjects.sh`, `ci-changes.sh`, `release-plan.sh` (temp git repo), `check-vocab.py` (synthetic FST), `listen-bench.py` (pack phrases, argument and WAV checks; no Vosk needed) | bash | 35 |
+| `scripts/test-scripts.sh` | `check-subjects.sh`, `ci-changes.sh`, `release-plan.sh` (temp git repo), `check-vocab.py` (synthetic FST), `listen-bench.py` and `wake-bench.py` (pack phrases, matching as `WakeWord.kt` does, argument, WAV and model checks; no Vosk needed) | bash | 43 |
 
 ### Design
 
@@ -150,6 +150,45 @@ Limits: a synthetic voice is not the driver's, the PC runs Vosk 0.3.45
 (Python) and the unit vosk-android 0.3.75, and the noise is generated. Use it
 to find and compare, then confirm with recordings from the car; add only
 mishearings seen there, each with a `CommandParserTest` line.
+
+## False wakes
+
+`scripts/wake-bench.py` (M3) plays recordings through the wake recognizer the
+way the app listens: 100 ms at a time, grammar = wake phrases + `[unk]`. It
+counts triggers under two policies: `partial`, what the app does today, and
+`final`, only final results, with the wake words' confidence. After a trigger
+it skips 5 s (`--cooldown`), the time the app spends taking the command and
+replying.
+
+Once, in a virtualenv outside the repo (Vosk is only for this tool; CI
+doesn't install it):
+
+```bash
+python3 -m venv ~/.venvs/vox-bench
+~/.venvs/vox-bench/bin/pip install vosk==0.3.45
+scripts/fetch-models.sh pt-BR
+```
+
+Record drives with the radio and people talking (a phone on the dash will do),
+into `recordings/`: git-ignored, because it is private audio. Then convert them
+to 16 kHz mono WAV:
+
+```bash
+ffmpeg -i drive.m4a -ar 16000 -ac 1 -sample_fmt s16 recordings/drive.wav
+```
+
+```bash
+bench=~/.venvs/vox-bench/bin/python
+$bench -I scripts/wake-bench.py --lang pt-BR recordings/drive*.wav                    # false wakes per hour
+$bench -I scripts/wake-bench.py --lang pt-BR --expect wake recordings/ei-vox-*.wav    # clips of the wake phrase that trigger
+$bench -I scripts/wake-bench.py --lang pt-BR --phrase "ok vox" recordings/drive*.wav  # try another phrase
+```
+
+Limits: the PC runs Vosk 0.3.45 (Python), not the unit's vosk-android 0.3.75,
+and a phone mic is not the unit's mic. Use the numbers to compare phrases and
+policies with each other, then confirm on the unit (the 30-minute count
+below). With a grammar this small, Vosk's word confidence often reads 1.00:
+check that `--min-conf` separates anything before relying on it.
 
 ## On the head unit
 

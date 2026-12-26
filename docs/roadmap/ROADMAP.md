@@ -41,8 +41,9 @@ release `0.1.0`.
   "ei"), three recognizer guesses, the model's mishearings in the pt rules,
   automatic gain, mic source / level meter / diagnostic recordings, and
   `scripts/listen-bench.py`. Next: confirm with the driver's recordings.
-- Measure false wakes, "oi vox" included; tune (endpointing, requiring a
-  final result, a confidence threshold).
+- Measure false wakes, "oi vox" included (`scripts/wake-bench.py` on
+  recordings, [TESTING.md](../operations/TESTING.md#false-wakes)); tune
+  (endpointing, requiring a final result, a confidence threshold).
 - English app names the small models can't write (Waze, Spotify, WhatsApp):
   aliases cover what we've heard; a stronger offline recognizer for the
   command (Whisper-class, Vosk kept for the wake word) is the real fix, at the
