@@ -1,12 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <color name="brand_dark">#1E2A38</color>
-    <color name="brand_accent">#F2A541</color>
+    <!-- The brand's own, the same in every look: its stripes, and the paper and ink of the app's icon. -->
+    <color name="brand_green">#3E9A2C</color>
+    <color name="brand_mustard">#E5A823</color>
+    <color name="brand_orange">#D9622B</color>
+    <color name="brand_paper">#F5EFE3</color>
+    <color name="brand_ink">#221C15</color>
 
-    <style name="Theme.Vox" parent="Theme.AppCompat.DayNight.DarkActionBar">
-        <item name="colorPrimary">@color/brand_dark</item>
-        <item name="colorPrimaryDark">@color/brand_dark</item>
-        <item name="colorAccent">@color/brand_accent</item>
+    <!--
+    Retrobrax: Tabula's night colours (retrobrax.com/brandcenter, public/brand/tabula.tokens.json, merged palette of
+    2026-12-21). Always night, day or not: the display needs a dark screen.
+    -->
+    <style name="Theme.Vox" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">#0A0705</item>
+        <item name="colorPrimaryDark">#0A0705</item>
+        <item name="colorAccent">#3E9A2C</item>
+        <item name="android:windowBackground">?attr/voxBg</item>
+        <item name="android:navigationBarColor">?attr/voxBg</item>
+        <item name="android:textColorHighlight">?attr/voxPressed</item>
+        <item name="voxBg">#0A0705</item>
+        <item name="voxSurface">#221C15</item>
+        <item name="voxSurfaceRaised">#221C15</item>
+        <item name="voxBorder">#3A2E23</item>
+        <item name="voxBorderStrong">#857160</item>
+        <item name="voxBorderInk">#857160</item>
+        <item name="voxRule">#3A2E23</item>
+        <item name="voxText">#F5EFE3</item>
+        <item name="voxTextMuted">#CABDA5</item>
+        <item name="voxTextSubtle">#A89A85</item>
+        <item name="voxAccentText">#7CC35F</item>
+        <item name="voxOnAccent">#0A0705</item>
+        <item name="voxOk">#7CC35F</item>
+        <item name="voxWarning">#E5A823</item>
+        <item name="voxCritical">#FF4D4D</item>
+        <item name="voxScreen">#0A0705</item>
+        <item name="voxScreenMuted">#CABDA5</item>
+        <item name="voxScreenLit">#E5A823</item>
+        <item name="voxFocus">#F5EFE3</item>
+        <item name="voxPressed">#1FF5EFE3</item>
+        <item name="voxRailLit">#221C15</item>
+        <item name="voxStripes">@drawable/stripes</item>
+        <item name="voxFont">@font/saira</item>
+        <item name="voxFontTitle">@font/saira_wide</item>
     </style>
 </resources>

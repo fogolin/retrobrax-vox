@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The brand's paper and its seal, the three stripes across the corner, drawn on to the edges of the 108 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1536"
+    android:viewportHeight="1536">
+    <path
+        android:fillColor="@color/brand_paper"
+        android:pathData="M0,0H1536V1536H0z" />
+    <path
+        android:fillColor="@color/brand_green"
+        android:pathData="M544,1536L1536,544L1536,612L612,1536z" />
+    <path
+        android:fillColor="@color/brand_mustard"
+        android:pathData="M612,1536L1536,612L1536,680L680,1536z" />
+    <path
+        android:fillColor="@color/brand_orange"
+        android:pathData="M680,1536L1536,680L1536,748L748,1536z" />
+</vector>

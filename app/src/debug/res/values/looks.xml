@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+The Toyota look: the SW4 Companion's ("Optitron"), black with Toyota red for what is lit, for the owner's own car. It
+is here, in the debug build alone, because it can't go into a release (docs/DESIGN.md "Toyota"). It fills in every role
+the theme above it does, so that none of Retrobrax's browns show through (LooksTest checks).
+-->
+<resources>
+    <string name="look_toyota" translatable="false">Toyota</string>
+
+    <style name="Theme.Vox.Toyota">
+        <item name="colorPrimary">#000000</item>
+        <item name="colorPrimaryDark">#000000</item>
+        <item name="colorAccent">#EB0A1E</item>
+        <item name="voxBg">#000000</item>
+        <item name="voxSurface">#0A0B0D</item>
+        <item name="voxSurfaceRaised">#15171B</item>
+        <item name="voxBorder">#2E3036</item>
+        <item name="voxBorderStrong">#5A6069</item>
+        <item name="voxBorderInk">#2E3036</item>
+        <item name="voxRule">#2E3036</item>
+        <item name="voxText">#F2F4F6</item>
+        <item name="voxTextMuted">#C3C7CD</item>
+        <item name="voxTextSubtle">#8C9199</item>
+        <item name="voxAccentText">#FF0B21</item>
+        <item name="voxOnAccent">#FFFFFF</item>
+        <item name="voxOk">#7CE0B0</item>
+        <item name="voxWarning">#FFB347</item>
+        <item name="voxCritical">#FF0B21</item>
+        <item name="voxScreen">#000000</item>
+        <item name="voxScreenMuted">#8C9199</item>
+        <item name="voxScreenLit">#F2F4F6</item>
+        <item name="voxFocus">#F2F4F6</item>
+        <item name="voxPressed">#1FFFFFFF</item>
+        <item name="voxRailLit">#1A0A0C</item>
+        <item name="voxStripes">@android:color/transparent</item>
+        <item name="voxFont">@font/barlow</item>
+        <item name="voxFontTitle">@font/barlow_semi_condensed_semibold</item>
+    </style>
+</resources>

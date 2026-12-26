@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The brand's three stripes, 6 dp each, always in this order: the top of every Retrobrax app's rail. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:height="6dp" android:gravity="top|fill_horizontal">
+        <shape><solid android:color="@color/brand_green" /></shape>
+    </item>
+    <item android:height="6dp" android:gravity="top|fill_horizontal" android:top="6dp">
+        <shape><solid android:color="@color/brand_mustard" /></shape>
+    </item>
+    <item android:height="6dp" android:gravity="top|fill_horizontal" android:top="12dp">
+        <shape><solid android:color="@color/brand_orange" /></shape>
+    </item>
+</layer-list>

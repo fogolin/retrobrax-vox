@@ -1,15 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Vox's drawing alone, in one colour, as the brand asks at 24 dp and under. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
+    android:viewportWidth="768"
+    android:viewportHeight="768"
     android:tint="?android:attr/colorControlNormal">
-    <path
-        android:pathData="M7,6 L12,18 L17,6"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+    <group
+        android:translateX="-138"
+        android:translateY="-128">
+        <path
+            android:pathData="M180,440V584"
+            android:strokeWidth="40"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M180,512H256M800,512H864"
+            android:strokeWidth="40"
+            android:strokeColor="#FFFFFFFF" />
+        <path
+            android:pathData="M320,424V600M424,328V696M528,232V792M632,352V672M736,440V584"
+            android:strokeWidth="64"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+    </group>
 </vector>

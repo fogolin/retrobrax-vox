@@ -92,3 +92,10 @@ English, with room for more languages and for optional online features later.
   ZLINK holds the voice slot, and wireless Android Auto moves the phone
   onto the unit's own Wi-Fi; the launcher's white icon plate; where the
   boot logo lives.
+- The screen in the brand's look (2026-12-26, [DESIGN.md](DESIGN.md)):
+  Retrobrax Tabula's night colours, Saira, the rail with the three stripes, the
+  Talk button, the display with the microphone's level as a wave, switches and
+  chips instead of check boxes and radio buttons, and the Vox icon instead of
+  the placeholder "V". Two columns on a head unit, one on a narrow screen. A
+  second look, Toyota (the SW4 Companion's), for the owner's car, in debug
+  builds only. Seen on an emulator shaped like the unit, not on the unit yet.

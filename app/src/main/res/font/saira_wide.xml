@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Saira for titles: width 112, as the brand asks. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:font="@font/saira_variable" android:fontStyle="normal" android:fontVariationSettings="'wght' 600, 'wdth' 112" android:fontWeight="600" />
+</font-family>

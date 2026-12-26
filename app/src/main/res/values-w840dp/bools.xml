@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Wide enough for the rail and two columns (layout-w840dp): a head unit. -->
+    <bool name="has_rail">true</bool>
+</resources>

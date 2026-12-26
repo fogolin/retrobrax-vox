@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+The roles a look fills in (ui/Looks.kt, docs/DESIGN.md), named after Retrobrax Tabula's tokens. Screens use these and
+never a colour or a font of their own. The action colour is colorAccent.
+-->
+<resources>
+    <attr name="voxBg" format="color" />
+    <attr name="voxSurface" format="color" />
+    <attr name="voxSurfaceRaised" format="color" />
+    <attr name="voxBorder" format="color" />
+    <!-- Controls' borders: 3:1 or more over what is behind. -->
+    <attr name="voxBorderStrong" format="color" />
+    <!-- The outline of a card that stands out. -->
+    <attr name="voxBorderInk" format="color" />
+    <attr name="voxRule" format="color" />
+    <attr name="voxText" format="color" />
+    <attr name="voxTextMuted" format="color" />
+    <attr name="voxTextSubtle" format="color" />
+    <attr name="voxAccentText" format="color" />
+    <attr name="voxOnAccent" format="color" />
+    <attr name="voxOk" format="color" />
+    <attr name="voxWarning" format="color" />
+    <attr name="voxCritical" format="color" />
+    <!-- The built-in display: what was heard, muted, and what Vox did about it, lit. -->
+    <attr name="voxScreen" format="color" />
+    <attr name="voxScreenMuted" format="color" />
+    <attr name="voxScreenLit" format="color" />
+    <attr name="voxFocus" format="color" />
+    <attr name="voxPressed" format="color" />
+    <!-- The tile behind the rail's lit icon. -->
+    <attr name="voxRailLit" format="color" />
+    <!-- The brand's three stripes at the top of the rail, or nothing. -->
+    <attr name="voxStripes" format="reference" />
+    <attr name="voxFont" format="reference" />
+    <attr name="voxFontTitle" format="reference" />
+</resources>

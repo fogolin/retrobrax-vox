@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- A head unit, 1024×600 dp: the brand's rail, what Vox is doing, and the settings. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:fitsSystemWindows="true"
+    android:orientation="horizontal">
+
+    <!-- The app has one screen, so the rail has nothing to tap: only the brand, and where you are. -->
+    <LinearLayout
+        android:layout_width="88dp"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="18dp"
+            android:background="?attr/voxStripes" />
+
+        <ImageView
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="20dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_vox" />
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_rail_item"
+            android:contentDescription="@null"
+            android:scaleType="center"
+            android:src="@drawable/ic_settings" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="?attr/voxBorder" />
+
+    <ScrollView
+        android:layout_width="372dp"
+        android:layout_height="match_parent">
+
+        <include layout="@layout/status_panel" />
+    </ScrollView>
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="?attr/voxBorder" />
+
+    <RelativeLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="?attr/voxSurface">
+
+        <TextView
+            android:id="@+id/settingsTitle"
+            style="@style/Text.Title"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/settings_title" />
+
+        <include
+            android:id="@+id/saveBar"
+            layout="@layout/save_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true" />
+
+        <View
+            android:id="@+id/saveRule"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_above="@id/saveBar"
+            android:background="?attr/voxRule" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_above="@id/saveRule"
+            android:layout_below="@id/settingsTitle">
+
+            <include layout="@layout/settings_panel" />
+        </ScrollView>
+    </RelativeLayout>
+</LinearLayout>

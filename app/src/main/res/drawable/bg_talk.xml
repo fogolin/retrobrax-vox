@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The Talk button: a 120 dp circle; activated (Vox listens) or focused, a ring around it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <selector>
+            <item android:state_activated="true">
+                <shape android:shape="oval">
+                    <solid android:color="@color/talk_glow" />
+                </shape>
+            </item>
+            <item android:state_focused="true">
+                <shape android:shape="oval">
+                    <stroke android:width="2dp" android:color="?attr/voxFocus" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item
+        android:bottom="8dp"
+        android:left="8dp"
+        android:right="8dp"
+        android:top="8dp">
+        <ripple android:color="?attr/voxPressed">
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="?attr/colorAccent" />
+                </shape>
+            </item>
+        </ripple>
+    </item>
+</layer-list>

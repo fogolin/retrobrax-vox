@@ -58,6 +58,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean(KEY_CAPTURE, false)
         set(value) = prefs.edit { putBoolean(KEY_CAPTURE, value) }
 
+    /** The id of the screen's look (ui/Looks). */
+    var look: String?
+        get() = prefs.getString(KEY_LOOK, null)
+        set(value) = prefs.edit { putString(KEY_LOOK, value) }
+
     companion object {
         const val NAV_WAZE = "waze"
         const val NAV_MAPS = "maps"
@@ -76,5 +81,6 @@ class Settings(context: Context) {
         private const val KEY_MIC_SOURCE = "mic_source"
         private const val KEY_AUTO_GAIN = "auto_gain"
         private const val KEY_CAPTURE = "capture_audio"
+        private const val KEY_LOOK = "look"
     }
 }

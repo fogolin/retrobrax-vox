@@ -79,6 +79,10 @@ Retrobrax Vox is free software: you can redistribute it and/or modify it under t
 GNU General Public License as published by the Free Software Foundation, either version 3 of the
 License, or (at your option) any later version. See [LICENSE](LICENSE).
 
+The app carries the [Saira](https://github.com/Omnibus-Type/Saira) font, and debug builds also
+[Barlow](https://github.com/jpt/barlow), both under the SIL Open Font License 1.1 (the texts are in the
+APK, under `assets/licenses/`).
+
 The Vosk speech models downloaded by `scripts/fetch-models.sh` come under their own licenses;
 check each model's license on alphacephei.com/vosk/models before redistributing an APK that
 bundles them.

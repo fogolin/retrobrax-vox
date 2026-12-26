@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="16dp">
+
+    <TextView
+        style="@style/Text.Label"
+        android:layout_marginTop="0dp"
+        android:text="@string/section_voice" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:divider="@drawable/rule"
+        android:orientation="vertical"
+        android:showDividers="middle">
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/wakeEnabled"
+            style="@style/Toggle"
+            android:text="@string/wake_enabled" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/speakReplies"
+            style="@style/Toggle"
+            android:text="@string/speak_replies" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/startOnBoot"
+            style="@style/Toggle"
+            android:text="@string/start_on_boot" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Text.Label"
+        android:text="@string/section_language" />
+
+    <com.retrobrax.vox.ui.ChipGroup
+        android:id="@+id/language"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        style="@style/Text.Label"
+        android:text="@string/section_navigation" />
+
+    <com.retrobrax.vox.ui.ChipGroup
+        android:id="@+id/navApp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.retrobrax.vox.ui.Chip
+            android:id="@+id/navWaze"
+            style="@style/Chip"
+            android:text="@string/waze" />
+
+        <com.retrobrax.vox.ui.Chip
+            android:id="@+id/navMaps"
+            style="@style/Chip"
+            android:text="@string/google_maps" />
+    </com.retrobrax.vox.ui.ChipGroup>
+
+    <TextView
+        style="@style/Text.Label"
+        android:layout_marginTop="16dp"
+        android:labelFor="@id/home"
+        android:text="@string/home_address" />
+
+    <EditText
+        android:id="@+id/home"
+        style="@style/Field"
+        android:autofillHints="postalAddress"
+        android:inputType="textPostalAddress" />
+
+    <TextView
+        style="@style/Text.Label"
+        android:layout_marginTop="16dp"
+        android:labelFor="@id/work"
+        android:text="@string/work_address" />
+
+    <EditText
+        android:id="@+id/work"
+        style="@style/Field"
+        android:autofillHints="postalAddress"
+        android:inputType="textPostalAddress" />
+
+    <TextView
+        style="@style/Text.Label"
+        android:text="@string/section_mic" />
+
+    <TextView
+        android:id="@+id/micLevelText"
+        style="@style/Text"
+        android:fontFeatureSettings="tnum" />
+
+    <ProgressBar
+        android:id="@+id/micLevel"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:max="60"
+        android:maxHeight="16dp"
+        android:minHeight="16dp" />
+
+    <TextView
+        style="@style/Text.Caption"
+        android:layout_marginBottom="16dp"
+        android:text="@string/mic_level_hint" />
+
+    <com.retrobrax.vox.ui.ChipGroup
+        android:id="@+id/micSource"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.retrobrax.vox.ui.Chip
+            android:id="@+id/micSourceRecognition"
+            style="@style/Chip"
+            android:text="@string/mic_source_recognition" />
+
+        <com.retrobrax.vox.ui.Chip
+            android:id="@+id/micSourceDefault"
+            style="@style/Chip"
+            android:text="@string/mic_source_default" />
+
+        <com.retrobrax.vox.ui.Chip
+            android:id="@+id/micSourceCall"
+            style="@style/Chip"
+            android:text="@string/mic_source_call" />
+    </com.retrobrax.vox.ui.ChipGroup>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:divider="@drawable/rule"
+        android:orientation="vertical"
+        android:showDividers="middle">
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/autoGain"
+            style="@style/Toggle"
+            android:text="@string/auto_gain" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/captureAudio"
+            style="@style/Toggle"
+            android:text="@string/capture_audio" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Text.Caption"
+        android:text="@string/capture_audio_hint" />
+
+    <LinearLayout
+        android:id="@+id/lookSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/Text.Label"
+            android:text="@string/section_look" />
+
+        <com.retrobrax.vox.ui.ChipGroup
+            android:id="@+id/look"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>

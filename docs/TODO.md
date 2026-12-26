@@ -37,5 +37,6 @@ the matching doc.
 7. **Repository settings** (when pushing): Actions enabled, Dependabot alerts
    and security updates on, labels `enhancement`, `bug`, `documentation`,
    `security`, `dependencies`, `owner-decision`.
-8. **Brand assets.** The launcher icon is a placeholder "V"; swap in the
-   Retrobrax mark when it exists.
+8. **The new icon, seen and accepted.** The placeholder "V" gave way to the
+   brand's Vox icon on 2026-12-26 ([DESIGN.md](DESIGN.md#icon)). Look at it in
+   a launcher; a round mask trims the orange stripe.
