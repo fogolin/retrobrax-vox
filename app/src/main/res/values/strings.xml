@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- English (default). Portuguese: values-pt/strings.xml. Spoken replies live in the language packs, not here. -->
+<!-- English (default). Portuguese: values-pt/strings.xml; Spanish: values-es/strings.xml. Spoken replies live in the language packs, not here. -->
 <resources>
     <string name="app_name" translatable="false">Retrobrax Vox</string>
     <string name="listen_now_label">Vox: talk</string>

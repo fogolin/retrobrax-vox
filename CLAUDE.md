@@ -10,8 +10,8 @@ When the user says to remember something, add it here.
 (built against the owner's UIS7862S unit: QF001 firmware, Android 10 that
 shows itself as 14), replacing paid closed ones like Toppal Voice.
 "Hey Vox" (pt-BR: "oi vox") → offline speech-to-text (Vosk) → deterministic
-per-language rules → Android intents → spoken reply (system TTS). pt-BR and
-en-US today, built to take more languages. Online / paid features (an LLM
+per-language rules → Android intents → spoken reply (system TTS). pt-BR, en-US
+and es-419 (Latin American Spanish) today. Online / paid features (an LLM
 fallback) come later through one interface and never block the offline path.
 GPL-3.0-or-later. Repo `fogolin/retrobrax-vox`, package `com.retrobrax.vox`.
 Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); plan:
@@ -80,11 +80,17 @@ run on the head unit.
 - The pt small model has no "hey": its wake phrases are "oi vox", "ok vox",
   "ei vox", "hei vox". "ei" is mostly swallowed by the grammar recognizer
   ("vox" alone comes out); "oi"/"ok" trigger reliably (listening bench,
-  2026-12-02). "vox" is in both vocabularies.
+  2026-12-02). Spanish uses "oye vox", "hey vox", "ok vox". "vox" is in all
+  three vocabularies.
 - The small pt model has no "waze", "spotify", "deezer": it writes "quase",
   "suporte", "dizer", and "abre o" as "abril"/"abreu". `PtBr` rules and
   aliases take these; `scripts/listen-bench.py` replays audio (synthetic or
   the app's diagnostic recordings) through both recognizers on a PC.
+- The small es model has "spotify" but no "waze" or "deezer"; what it writes
+  instead isn't measured yet.
+- Tests parse with every language at once, first match wins (pt, en, es).
+  Spanish tests use a Spanish-only parser: Portuguese rules would catch some
+  Spanish phrases first ("pausa", "anterior").
 - `FOREGROUND_SERVICE_TYPE_MICROPHONE` is API 30: on Android 10 units the
   service starts with type 0 (lint `InlinedApi` caught it).
 - Utterance slots keep accents ("legião urbana") for replies; rules match

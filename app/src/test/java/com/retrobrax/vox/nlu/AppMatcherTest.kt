@@ -42,6 +42,8 @@ class AppMatcherTest {
         assertEquals("360 Panorama", AppMatcher.best("câmera 360", qf))
         assertEquals("360 Panorama", AppMatcher.best("câmera trezentos e sessenta", qf))
         assertEquals("360 Panorama", AppMatcher.best("three sixty camera", qf))
+        assertEquals("AUX", AppMatcher.best("cámara de reversa", qf))
+        assertEquals("Front Camera", AppMatcher.best("cámara delantera", qf))
     }
 
     @Test fun no_match() {

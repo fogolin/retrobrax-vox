@@ -23,6 +23,9 @@ class LanguagesTest {
         assertEquals(Languages.PT_BR, Languages.byId(null))
         assertEquals(Languages.PT_BR, Languages.forLocale(Locale.forLanguageTag("pt-PT")))
         assertEquals(Languages.EN_US, Languages.forLocale(Locale.GERMANY))
+        assertEquals(Languages.ES_419, Languages.byId("es-419"))
+        assertEquals(Languages.ES_419, Languages.forLocale(Locale.forLanguageTag("es-MX")))
+        assertEquals(Languages.ES_419, Languages.forLocale(Locale.forLanguageTag("es-ES")))
     }
 
     @Test fun every_phrase_is_written() {
@@ -44,6 +47,8 @@ class LanguagesTest {
         assertTrue(Languages.EN_US.phrases.radioCannotTune(1015).contains("101.5"))
         assertTrue(Languages.PT_BR.phrases.tuningRadio(941).contains("94,1"))
         assertTrue(Languages.EN_US.phrases.tuningRadio(1080).contains("108.0"))
+        assertTrue(Languages.ES_419.phrases.radioCannotTune(891).contains("89.1"))
+        assertTrue(Languages.ES_419.phrases.tuningRadio(1015).contains("101.5"))
     }
 
     @Test fun aliases_are_keyed_by_folded_words() {

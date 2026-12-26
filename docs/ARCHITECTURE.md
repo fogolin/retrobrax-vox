@@ -79,15 +79,15 @@ first match wins. Slots come back from the *clean* text, so a reply reads
 | # | Decision | Why |
 | --- | --- | --- |
 | A1 | Vosk small models, offline | Free (Apache-2.0), on-device, ~31–40 MB per language, grammar mode doubles as a wake-word detector |
-| A2 | Wake word = grammar-restricted Vosk, not a trained model | Works today with stock models; "vox" is in both vocabularies; no licensing questions. Trade-off: more false triggers than a trained detector |
-| A3 | Wake phrases pt-BR "oi vox" / "ok vox" / "ei vox" / "hei vox" ("oi vox" shown), en-US "hey vox" / "ok vox" / "okay vox" | The pt model has no "hey"; the grammar recognizer swallows the short "ei" ("ei vox" woke 4 in 15 times on the listening bench, "oi vox" and "ok vox" 15 in 15; 2026-12-02). False-wake cost of "oi vox" still to measure (M3) |
+| A2 | Wake word = grammar-restricted Vosk, not a trained model | Works today with stock models; "vox" is in every model's vocabulary; no licensing questions. Trade-off: more false triggers than a trained detector |
+| A3 | Wake phrases pt-BR "oi vox" / "ok vox" / "ei vox" / "hei vox" ("oi vox" shown), en-US "hey vox" / "ok vox" / "okay vox", es-419 "oye vox" / "hey vox" / "ok vox" | The pt model has no "hey"; the grammar recognizer swallows the short "ei" ("ei vox" woke 4 in 15 times on the listening bench, "oi vox" and "ok vox" 15 in 15; 2026-12-02). False-wake cost of "oi vox" still to measure (M3). "Oye" is how Spanish says it; not on the bench yet |
 | A4 | Deterministic regex rules per language | Predictable, testable, instant, offline; LLMs only as a later fallback |
 | A5 | Spoken replies in Kotlin language packs, UI in Android resources | Replies follow the chosen voice language, not the device locale; a missing reply is a compile error |
 | A6 | Own audio loop instead of Vosk's `SpeechService` | Two recognizers on one mic, muting while speaking, releasing the mic during calls |
 | A7 | Launch the matched activity, not the package's default | Vendor packages hold several launcher entries (radio, BT, camera) |
 | A8 | "Display over other apps" asked for | Android 10+ silently drops background activity starts otherwise |
 | A9 | ARM ABIs only in release (arm64-v8a, armeabi-v7a) | Head units are ARM; saves ~20 MB. arm64 `libvosk.so` is 16 KB-page aligned (checked 2026-12-02) |
-| A10 | One universal APK with both models (~100 MB) for now | Sideloaded; per-language APKs are on the roadmap |
+| A10 | One universal APK with every model (~140 MB with three) for now | Sideloaded; per-language APKs are on the roadmap |
 | A11 | The command recognizer returns 3 guesses; the first one the rules understand wins | The small models often put the right words second ("modo" before "mudo"). Fallbacks see only the best guess, so a later online feature isn't fed a worse one |
 | A12 | Rules accept the small model's measured mishearings ("abril" for "abre o", "suporte" for "spotify") | The model can't write words outside its vocabulary ("waze", "spotify") and its language model prefers "abril"/"abreu". Only what the listening bench or a recording showed goes in, each with a test |
 | A13 | `AutoGain` before both recognizers: up to 18 dB, drops at once, rises ~4.5 dB/s, never clips | Head-unit mics are far and VOICE_RECOGNITION applies no gain; quiet audio loses words that the same audio raised keeps (listening bench). Not applied while we speak, so the reply doesn't hold it down |
