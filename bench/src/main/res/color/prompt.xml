@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Grey while the phrase is only to be read, bright while it is recorded. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#7CFF6B" android:state_activated="true" />
+    <item android:color="#9E9E9E" />
+</selector>

@@ -1,0 +1,14 @@
+# Speech recognizers scripts/bench.sh measures on the head unit, next to Vosk (the app's own).
+# Chosen on a PC: docs/operations/TESTING.md "Recognizers compared".
+#
+# name     folder on the unit, and in the results
+# licence  of the model
+# from     an archive of https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models, or
+#          hf:<repo>@<commit> on Hugging Face (encoder, decoder, joiner .onnx and tokens.txt)
+# sha256   of the archive (GitHub's own digest, taken 2026-12-26: the release's checksum.txt can be
+#          older than an archive uploaded again); for hf, of the four files one after the other
+#
+# name          licence    from                                                                                     sha256
+parakeet-ultra  CC-BY-4.0  sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8                                            daf0c8a415d98707b4d0815387d9fce02449725710f7447062578a5dd823d50b
+parakeet-redux  CC-BY-4.0  sherpa-onnx-nemo-parakeet-tdt-0.6b-redux-int4                                            0cc7fa4710d239af90ef0970e36e7fb3c217b5d9191e3592459121e4e2ef5bfe
+transcribepsy   Apache-2.0 hf:pantinor/transcribepsy-250m-eu-sherpa@6a233aada1e8888233c788e9c8a1632db8f814ff        0b25c440d29d6e49a4fd1bb6b2631b89d4fb9913bb9da4aee9a1885a1fb49663

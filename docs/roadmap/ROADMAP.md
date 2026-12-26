@@ -46,8 +46,31 @@ release `0.1.0`.
   (endpointing, requiring a final result, a confidence threshold).
 - English app names the small models can't write (Waze, Spotify, WhatsApp):
   aliases cover what we've heard; a stronger offline recognizer for the
-  command (Whisper-class, Vosk kept for the wake word) is the real fix, at the
-  cost of size and latency on the unit.
+  command, Vosk kept for the wake word and as the fallback, is the real fix.
+  Best candidate on the PC, 2026-12-26: Parakeet Ultra, 77 of 108 phrases
+  against Vosk's 44 ([TESTING.md](../operations/TESTING.md#recognizers-compared)).
+  Next: time and accuracy on the unit with the driver's voice
+  ([HEAD_UNIT.md](../operations/HEAD_UNIT.md#measuring-recognizers)). At ~670 MB
+  it would be an optional model copied to the unit, not part of the APK.
+- **Voice profiles** (the owner's ask, 2026-12-26): Vox learns the people who
+  use it, on the unit, for the wake phrase and the basic commands. The
+  recognizer itself isn't retrained (hours of audio, and not on this unit); a
+  layer goes on top:
+  1. calibration: each person reads the wake phrase and the basic commands a
+     few times;
+  2. fixed phrases compared by sound with that person's own recordings, to
+     confirm a wake and to catch a command the recognizer missed; free text
+     (songs, addresses) stays with the recognizer;
+  3. corrections learned from what the recognizer writes for that person
+     ("diga para Maria" → "liga para Maria"), tied to the recognizer they were
+     learned on;
+  4. more than one person, told apart by voice;
+  5. export and import, one file a person, with the recordings in it, so the
+     profile can be rebuilt for another recognizer or a new installation. It is
+     a voice: it leaves the unit only when its owner exports it.
+
+  First step: try 2 and 3 on a PC with the bench's recordings (learn from one
+  reading, test on the other) before anything goes into the app.
 - A trained "hey vox" detector behind `WakeWord` (licensing first:
   [TODO.md](../TODO.md) item 5, [#9]).
 - Optional bigger models per language where the unit has the RAM.

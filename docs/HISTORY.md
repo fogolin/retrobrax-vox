@@ -128,3 +128,8 @@ English, with room for more languages and for optional online features later.
   isn't installed or is turned off (a disabled app used to count as
   installed). From the firmware; seen on an emulator with stand-ins for the
   vendor's apps, to be confirmed on the unit.
+- Vox Bench (`bench/`, `scripts/bench.sh`, 2026-12-26): a separate app that
+  records the driver and times speech recognizers on the unit, as Retrobrax
+  Viso did for its models. Eleven recognizers compared on a PC first
+  ([TESTING.md](operations/TESTING.md#recognizers-compared)); three go to the
+  unit with Vosk.

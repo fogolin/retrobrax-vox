@@ -18,3 +18,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "retrobrax-vox"
 include(":app")
+
+// The speech bench, only on a machine that has fetched its library (scripts/bench.sh fetch).
+if (file("bench/libs/sherpa-onnx.aar").exists()) include(":bench")

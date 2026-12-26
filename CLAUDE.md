@@ -70,6 +70,7 @@ run on the head unit.
 `scripts/listen-bench.py` ·
 `scripts/adb-discovery.sh [--keys]` · `scripts/release-plan.sh` ·
 `scripts/wake-bench.py --lang <id> <wav>…` (false wakes; needs `vosk`) ·
+`scripts/bench.sh fetch|send|open|pull|remove` (recognizers timed on the unit) ·
 `scripts/install-hooks.sh`.
 
 ## Gotchas
@@ -89,6 +90,9 @@ run on the head unit.
   service starts with type 0 (lint `InlinedApi` caught it).
 - Utterance slots keep accents ("legião urbana") for replies; rules match
   folded text. `Utterance` keeps both forms index-aligned.
+- `bench/` (Vox Bench, never released) is part of the build only when
+  `bench/libs/sherpa-onnx.aar` exists (`scripts/bench.sh fetch`): CI doesn't
+  build it, so after changing `nlu`, `lang` or `stt`, build it here too.
 - Vosk small models aren't in the repo (~120 MB): without
   `scripts/fetch-models.sh` the app builds and says the model is missing.
 - AGP 9 has built-in Kotlin: the app module must not apply

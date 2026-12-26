@@ -113,6 +113,13 @@ EOF
 ko "listen-bench: 8 kHz WAV refused" python3 -I "$s/listen-bench.py" --lang pt-BR "$wav"
 rm -f "$wav"
 
+# --- bench.sh, bench-report.py, bench-models.txt (no unit, no network) --------
+ko "bench: no step" "$s/bench.sh"
+ko "bench: a step without a unit" "$s/bench.sh" send
+ko "bench-report: no folder" python3 -I "$s/bench-report.py" "$s/nope"
+eq "bench-models: every line whole" "" \
+  "$(awk '!/^#/ && NF && (NF != 4 || $4 !~ /^[0-9a-f]{64}$/ || $3 !~ /^(sherpa-onnx-|hf:.+@[0-9a-f]{40}$)/)' "$s/bench-models.txt")"
+
 # --- wake-bench.py (no vosk needed: phrases, matching, argument and file checks)
 eq "pack phrases pt-BR" "oi vox,ok vox,ei vox,hei vox" "$(python3 -I "$s/wake-bench.py" --list-phrases pt-BR | paste -sd,)"
 eq "pack phrases en-US" "hey vox,ok vox,okay vox" "$(python3 -I "$s/wake-bench.py" --list-phrases en-US | paste -sd,)"

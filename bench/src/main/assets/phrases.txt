@@ -1,0 +1,22 @@
+# What the driver reads aloud, one a line. After a "|": how the PC's synthetic voices should
+# spell it (bench/synth.py), so that they say the names as a Brazilian does.
+oi Vox|oi vóks
+oi Vox|oi vóks
+abre o Waze|abre o uêizi
+navegar para casa
+me leva para o trabalho
+vamos para Avenida Paulista mil
+toca Legião Urbana
+toca Tempo Perdido
+toca Djavan
+toca Metallica|toca metálica
+toca Djavan no Spotify|toca djavan no ispótifai
+aumenta o volume
+abaixa o volume
+volume em trinta por cento
+próxima música
+pausa a música
+rádio oitenta e nove ponto um
+abre o YouTube|abre o iutúbi
+abre a câmera de ré
+liga para Maria

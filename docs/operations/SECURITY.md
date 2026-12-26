@@ -30,6 +30,9 @@ build is protected.
 - **Discovery output** (`scripts/adb-discovery.sh`) masks MAC addresses,
   serial numbers, long numbers and Wi-Fi names, and goes to the git-ignored
   `discovery/`. Read it before sharing.
+- **Vox Bench** (`bench/`, a tool, never released) keeps the driver's readings
+  in its own folder on the unit until it is uninstalled; `scripts/bench.sh pull`
+  copies them to `recordings/`.
 - **Recordings** for `scripts/wake-bench.py` hold voices and conversations;
   they go in the git-ignored `recordings/` and stay on the machine that made
   them.
