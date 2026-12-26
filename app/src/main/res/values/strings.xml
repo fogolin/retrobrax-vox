@@ -21,7 +21,8 @@
     <string name="status_listening">Listening…</string>
     <string name="status_paused">Paused during a call</string>
     <string name="status_error">Not running</string>
-    <string name="last_heard">Heard: \"%1$s\"\n→ %2$s</string>
+    <string name="heard">Heard: \"%1$s\"</string>
+    <string name="last_command" translatable="false">→ %1$s</string>
 
     <string name="problem_mic_permission">Allow the microphone to use voice commands.</string>
     <string name="problem_model_missing">No speech model for %1$s in this build. See the README, \"Speech models\".</string>
@@ -29,10 +30,13 @@
     <string name="problem_unexpected">Something went wrong. Tap Start to try again.</string>
     <string name="problem_no_voice">No text-to-speech voice for this language: replies are silent. Install one in Android\'s text-to-speech settings.</string>
 
+    <string name="settings_title">Settings</string>
     <string name="section_voice">Voice</string>
     <string name="wake_enabled">Listen for the wake word (\"Hey Vox\")</string>
     <string name="speak_replies">Speak replies</string>
     <string name="start_on_boot">Start when the unit turns on</string>
+
+    <string name="section_language">Language</string>
 
     <string name="section_mic">Microphone</string>
     <string name="mic_level">Microphone level: %1$d dB · gain +%2$d dB</string>
@@ -50,7 +54,11 @@
     <string name="home_address">Home address</string>
     <string name="work_address">Work address</string>
 
+    <string name="section_look">Look</string>
+    <string name="look_retrobrax" translatable="false">Retrobrax</string>
+
     <string name="background_permission">Allow opening apps in the background</string>
     <string name="background_permission_hint">Without it, Android blocks Vox from opening Waze or Spotify when you use the wake word.</string>
+    <string name="allow">Allow</string>
     <string name="no_permission_screen">This unit has no screen for that permission. See the README, \"First run\".</string>
 </resources>

@@ -35,6 +35,7 @@ Adopted 2026-12-02 from the Bits repos (`bits-mslists-mcp`,
 | Doc | What |
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Pipeline, components, language packs, extension points, decisions |
+| [DESIGN.md](DESIGN.md) | How the app looks: Retrobrax Tabula, the looks, the icon |
 | [HISTORY.md](HISTORY.md) | What changed, newest first |
 | [TODO.md](TODO.md) | Waiting on the owner |
 | [roadmap/ROADMAP.md](roadmap/ROADMAP.md) | Milestones |

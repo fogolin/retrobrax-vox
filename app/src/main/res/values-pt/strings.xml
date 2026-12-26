@@ -19,7 +19,7 @@
     <string name="status_listening">Ouvindo…</string>
     <string name="status_paused">Pausado durante a ligação</string>
     <string name="status_error">Não está rodando</string>
-    <string name="last_heard">Ouvi: \"%1$s\"\n→ %2$s</string>
+    <string name="heard">Ouvi: \"%1$s\"</string>
 
     <string name="problem_mic_permission">Permita o microfone para usar comandos de voz.</string>
     <string name="problem_model_missing">Esta versão não tem o modelo de voz de %1$s. Veja o README, \"Speech models\".</string>
@@ -27,10 +27,13 @@
     <string name="problem_unexpected">Algo deu errado. Toque em Iniciar para tentar de novo.</string>
     <string name="problem_no_voice">Não há voz de leitura para este idioma: as respostas ficam mudas. Instale uma nas configurações de conversão de texto em voz do Android.</string>
 
+    <string name="settings_title">Ajustes</string>
     <string name="section_voice">Voz</string>
     <string name="wake_enabled">Ouvir a palavra de ativação (\"Oi Vox\")</string>
     <string name="speak_replies">Responder em voz alta</string>
     <string name="start_on_boot">Iniciar quando a central ligar</string>
+
+    <string name="section_language">Idioma</string>
 
     <string name="section_mic">Microfone</string>
     <string name="mic_level">Nível do microfone: %1$d dB · ganho +%2$d dB</string>
@@ -48,7 +51,10 @@
     <string name="home_address">Endereço de casa</string>
     <string name="work_address">Endereço do trabalho</string>
 
+    <string name="section_look">Aparência</string>
+
     <string name="background_permission">Permitir abrir apps em segundo plano</string>
     <string name="background_permission_hint">Sem isso, o Android impede o Vox de abrir o Waze ou o Spotify quando você usa a palavra de ativação.</string>
+    <string name="allow">Permitir</string>
     <string name="no_permission_screen">Esta central não tem a tela dessa permissão. Veja o README, \"First run\".</string>
 </resources>

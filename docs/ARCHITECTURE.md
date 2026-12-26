@@ -41,7 +41,7 @@ rules understand, best first → reply spoken → focus released → back to `WA
 | `tts` | `Speaker` (system TextToSpeech, `USAGE_ASSISTANT`) | Yes | On the unit |
 | `actions` | `ActionExecutor` (navigation, media keys, Spotify search, volume checked after each change, app launch, radio app), `QfHeadUnit` (the QF firmware's MCU volume and radio tuning, A17), `CallHandler` (stub) | Yes | On the unit |
 | `service` | `VoiceService`, `AssistantState`, `BootReceiver` | Yes | On the unit |
-| `ui` | `MainActivity` (settings/status), `ListenNowActivity` (invisible "talk now" entry for the steering-wheel key) | Yes | On the unit |
+| `ui` | `MainActivity` (settings/status), `ListenNowActivity` (invisible "talk now" entry for the steering-wheel key), `Looks` (the themes to choose from), `Lamp` (the state's lamp), `ChipGroup`, `WaveView`, `SegmentsDrawable` ([DESIGN.md](DESIGN.md)) | Yes | `Lamp` and the looks' roles and contrast: JVM unit tests; the rest on the unit |
 
 The rule is: **decisions in `nlu`/`lang` (pure Kotlin, unit-tested); Android
 glue thin.** Anything with an `if` about meaning belongs in a pure class.
@@ -95,3 +95,5 @@ first match wins. Slots come back from the *clean* text, so a reply reads
 | A15 | Volume changes are checked; if Android's music volume didn't move, the reply says so and the log records index, maximum, fixed-volume flag and mode | On the first unit "aumenta o volume" was understood and nothing happened, in silence. Units that own the volume in the MCU need their own control (discovery, M2) |
 | A16 | "rádio 89.1" is its own command (`Command.Radio`, FM 87.5–108.0, one decimal), before "toca …" and "liga …" in the rules | "liga o rádio" was parsed as a call. Tuning needs the vendor radio app's interface: the QF radio takes a broadcast (A17); other radio apps open and the reply says it can't tune |
 | A17 | Vendor interfaces in one adapter, `actions/QfHeadUnit`, looked up at run time with plain Android as the fallback: the MCU's volume through `mcu_service` (by reflection), radio tuning by the `ailit.set.radio.frequency` broadcast (sent at once and again 1.5 s after opening the radio), and the vendor's `PHONE_CALL_START` / `END` broadcasts as a call for `VoiceEngine` | The QF firmware locks Android's volume calls for apps and keeps the real volume in the MCU; its radio listens only while its screen exists; its Bluetooth calls run on an external module and leave Android's audio mode normal ([FINDINGS.md](FINDINGS.md)). Nothing here may break other units, so every call is optional |
+| A18 | The screen follows Retrobrax Tabula through theme attributes, and looks are themes that fill them in | One place to change a colour; the same way as Retrobrax Viso, so a look moves between the apps ([DESIGN.md](DESIGN.md)) |
+| A19 | The Toyota look lives in `src/debug`, not behind a setting | It can't go into a release; what isn't compiled in can't ship by mistake |

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The app's icon, whole, for its rail. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="52dp"
+    android:height="52dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group>
+        <clip-path android:pathData="M224,0H800A224,224 0,0 1,1024 224V800A224,224 0,0 1,800 1024H224A224,224 0,0 1,0 800V224A224,224 0,0 1,224 0z" />
+        <path
+            android:fillColor="@color/brand_paper"
+            android:pathData="M0,0H1024V1024H0z" />
+        <path
+            android:fillColor="@color/brand_green"
+            android:pathData="M544,1024L1024,544V612L612,1024z" />
+        <path
+            android:fillColor="@color/brand_mustard"
+            android:pathData="M612,1024L1024,612V680L680,1024z" />
+        <path
+            android:fillColor="@color/brand_orange"
+            android:pathData="M680,1024L1024,680V748L748,1024z" />
+        <path
+            android:pathData="M180,440V584"
+            android:strokeWidth="40"
+            android:strokeColor="@color/brand_ink"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M180,512H256M800,512H864"
+            android:strokeWidth="40"
+            android:strokeColor="@color/brand_ink" />
+        <path
+            android:pathData="M320,424V600M424,328V696M528,232V792M632,352V672M736,440V584"
+            android:strokeWidth="64"
+            android:strokeColor="@color/brand_ink"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

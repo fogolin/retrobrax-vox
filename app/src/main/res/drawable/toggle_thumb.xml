@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+A 23 dp knob in the middle of half the track; color/toggle_thumb colours it. The room around it is an empty layer, not
+an inset: the switch would take an inset as the knob's shadow, and draw a smaller track.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="32dp"
+        android:height="36dp">
+        <shape><solid android:color="@android:color/transparent" /></shape>
+    </item>
+    <item
+        android:width="23dp"
+        android:height="23dp"
+        android:gravity="center">
+        <shape android:shape="oval"><solid android:color="@android:color/white" /></shape>
+    </item>
+</layer-list>

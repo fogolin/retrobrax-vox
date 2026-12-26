@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The card that stands out, in the website's ink outline. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:radius="22dp" />
+    <solid android:color="?attr/voxSurfaceRaised" />
+    <stroke android:width="1.5dp" android:color="?attr/voxBorderInk" />
+</shape>

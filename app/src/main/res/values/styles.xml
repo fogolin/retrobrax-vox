@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The parts of the screen, from Tabula's components (docs/DESIGN.md). Sizes are for the head unit's 1024×600 dp. -->
+<resources>
+    <bool name="has_rail">false</bool>
+
+    <!-- Text. Nothing under 15 sp. -->
+    <style name="Text">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">?attr/voxFont</item>
+        <item name="android:textFontWeight">400</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">?attr/voxText</item>
+    </style>
+
+    <style name="Text.Title">
+        <item name="android:fontFamily">?attr/voxFontTitle</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">28sp</item>
+    </style>
+
+    <style name="Text.Status">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="Text.Caption">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?attr/voxTextSubtle</item>
+    </style>
+
+    <style name="Text.Label">
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">?attr/voxTextMuted</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- A line of the display, in capitals from MainActivity: textAllCaps does nothing on a text one can select. -->
+    <style name="Text.Screen">
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:textColor">?attr/voxScreenMuted</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Button" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">?attr/voxFont</item>
+        <item name="android:foreground">@drawable/focus_ring</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <!-- One a screen. -->
+    <style name="Button.Primary">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:textColor">?attr/voxOnAccent</item>
+    </style>
+
+    <style name="Button.Secondary">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+        <item name="android:textColor">?attr/voxText</item>
+    </style>
+
+    <!-- The circle is 120 dp; the 8 dp around it light up while Vox listens. -->
+    <style name="Button.Talk">
+        <item name="android:layout_width">136dp</item>
+        <item name="android:layout_height">136dp</item>
+        <item name="android:background">@drawable/bg_talk</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:drawableTop">@drawable/ic_mic</item>
+        <item name="android:foreground">@null</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingTop">36dp</item>
+        <item name="android:textColor">?attr/voxOnAccent</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <!-- The whole row is the switch. -->
+    <style name="Toggle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_row</item>
+        <item name="android:fontFamily">?attr/voxFont</item>
+        <item name="android:foreground">@drawable/focus_ring</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:textColor">?attr/voxText</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:thumb">@drawable/toggle_thumb</item>
+        <item name="showText">false</item>
+        <item name="switchMinWidth">64dp</item>
+        <item name="switchPadding">16dp</item>
+        <item name="thumbTint">@color/toggle_thumb</item>
+        <item name="track">@drawable/toggle_track</item>
+        <item name="trackTint">@null</item>
+    </style>
+
+    <!-- One of a few choices (ui/Chip.kt draws the check on the chosen one). -->
+    <style name="Chip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_chip</item>
+        <item name="android:button">@null</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:fontFamily">?attr/voxFont</item>
+        <item name="android:foreground">@drawable/focus_ring</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <style name="Field" parent="Widget.AppCompat.EditText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_field</item>
+        <item name="android:fontFamily">?attr/voxFont</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textColor">?attr/voxText</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+</resources>

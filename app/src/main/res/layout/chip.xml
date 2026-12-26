@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- One choice of a ChipGroup made in code (a language, a look). -->
+<com.retrobrax.vox.ui.Chip xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Chip" />

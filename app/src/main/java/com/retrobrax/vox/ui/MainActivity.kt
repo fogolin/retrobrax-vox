@@ -12,10 +12,9 @@ import android.provider.Settings as AndroidSettings
 import android.util.Log
 import android.view.View
 import android.widget.Button
-import android.widget.CheckBox
+import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.ProgressBar
-import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
@@ -23,6 +22,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -51,32 +54,42 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        settings = Settings(this)
+        setTheme(Looks.byId(settings.look).theme)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        settings = Settings(this)
+        if (resources.getBoolean(R.bool.has_rail)) hideStatusBar()
 
         val status = findViewById<TextView>(R.id.status)
+        val problem = findViewById<TextView>(R.id.problem)
+        val voiceProblem = findViewById<View>(R.id.voiceProblem)
+        val languageCode = findViewById<TextView>(R.id.languageCode)
         val lastHeard = findViewById<TextView>(R.id.lastHeard)
+        val lastCommand = findViewById<TextView>(R.id.lastCommand)
+        val wave = findViewById<WaveView>(R.id.wave)
+        val talkNow = findViewById<Button>(R.id.talkNow)
         val startStop = findViewById<Button>(R.id.startStop)
-        val wakeEnabled = findViewById<CheckBox>(R.id.wakeEnabled)
+        val wakeEnabled = findViewById<CompoundButton>(R.id.wakeEnabled)
         val navApp = findViewById<RadioGroup>(R.id.navApp)
         val home = findViewById<EditText>(R.id.home)
         val work = findViewById<EditText>(R.id.work)
-        val startOnBoot = findViewById<CheckBox>(R.id.startOnBoot)
-        val speakReplies = findViewById<CheckBox>(R.id.speakReplies)
-        val backgroundPermission = findViewById<Button>(R.id.backgroundPermission)
+        val startOnBoot = findViewById<CompoundButton>(R.id.startOnBoot)
+        val speakReplies = findViewById<CompoundButton>(R.id.speakReplies)
         val micLevel = findViewById<ProgressBar>(R.id.micLevel)
         val micLevelText = findViewById<TextView>(R.id.micLevelText)
         val micSource = findViewById<RadioGroup>(R.id.micSource)
-        val autoGain = findViewById<CheckBox>(R.id.autoGain)
-        val captureAudio = findViewById<CheckBox>(R.id.captureAudio)
+        val autoGain = findViewById<CompoundButton>(R.id.autoGain)
+        val captureAudio = findViewById<CompoundButton>(R.id.captureAudio)
         languageGroup = findViewById(R.id.language)
 
         // One button per language pack, so a new language needs no layout change.
         Languages.all.forEach { pack ->
-            languageGroup.addView(RadioButton(this).apply { id = View.generateViewId(); tag = pack.id; text = pack.displayName })
+            languageGroup.addChip(pack.id, pack.displayName)
         }
-        languageGroup.check(languageGroup.findViewWithTag<View>(settings.languageId)?.id ?: languageGroup.getChildAt(0).id)
+        // A language chosen and not saved yet stays chosen when the screen is made again.
+        val language = savedInstanceState?.getString(CHOSEN_LANGUAGE) ?: settings.languageId
+        languageGroup.check(languageGroup.findViewWithTag<View>(language)?.id ?: languageGroup.getChildAt(0).id)
+        showLooks()
 
         wakeEnabled.isChecked = settings.wakeWordEnabled
         navApp.check(if (settings.navigationApp == Settings.NAV_MAPS) R.id.navMaps else R.id.navWaze)
@@ -91,12 +104,13 @@ class MainActivity : AppCompatActivity() {
                 else -> R.id.micSourceRecognition
             },
         )
+        micLevel.progressDrawable = SegmentsDrawable(this)
         autoGain.isChecked = settings.autoGain
         captureAudio.isChecked = settings.captureAudio
         findViewById<TextView>(R.id.version).text = getString(R.string.version, BuildConfig.VERSION_NAME)
 
-        findViewById<Button>(R.id.talkNow).setOnClickListener { VoiceService.start(this, VoiceService.ACTION_LISTEN_NOW) }
-        backgroundPermission.setOnClickListener { openBackgroundPermission() }
+        talkNow.setOnClickListener { VoiceService.start(this, VoiceService.ACTION_LISTEN_NOW) }
+        findViewById<Button>(R.id.allowBackground).setOnClickListener { openBackgroundPermission() }
         startStop.setOnClickListener {
             if (AssistantState.state.value.phase == Phase.STOPPED || AssistantState.state.value.phase == Phase.ERROR) {
                 ensurePermissionsAndStart()
@@ -105,8 +119,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         findViewById<Button>(R.id.save).setOnClickListener {
-            settings.languageId = languageGroup.findViewById<View>(languageGroup.checkedRadioButtonId)?.tag as? String
-                ?: settings.languageId
+            settings.languageId = chosenLanguage() ?: settings.languageId
             settings.wakeWordEnabled = wakeEnabled.isChecked
             settings.navigationApp = if (navApp.checkedRadioButtonId == R.id.navMaps) Settings.NAV_MAPS else Settings.NAV_WAZE
             settings.homeAddress = home.text.toString()
@@ -128,11 +141,21 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 AssistantState.state.collect { s ->
                     status.text = statusText(s)
-                    lastHeard.text = if (s.lastHeard.isEmpty()) "" else getString(R.string.last_heard, s.lastHeard, s.lastCommand)
+                    val lamp = Lamp.of(s).drawable
+                    status.setCompoundDrawablesRelativeWithIntrinsicBounds(lamp, 0, 0, 0)
+                    problem.setCompoundDrawablesRelativeWithIntrinsicBounds(lamp, 0, 0, 0)
+                    problem.text = problemText(s)
+                    problem.isVisible = s.problem != null
+                    voiceProblem.isVisible = s.voiceMissing
+                    languageCode.text = settings.language.id
+                    lastHeard.text = if (s.lastHeard.isEmpty()) "" else getString(R.string.heard, s.lastHeard).uppercase()
+                    lastCommand.text = if (s.lastCommand.isEmpty()) "" else getString(R.string.last_command, s.lastCommand).uppercase()
                     val running = s.phase != Phase.STOPPED && s.phase != Phase.ERROR
                     startStop.setText(if (running) R.string.stop else R.string.start)
                     val db = if (running) s.micPeakDb else MIN_DB
                     micLevel.progress = (db - MIN_DB).roundToInt().coerceIn(0, -MIN_DB.toInt())
+                    talkNow.isActivated = s.phase == Phase.LISTENING
+                    wave.show(s.phase == Phase.LISTENING, ((db - MIN_DB) / -MIN_DB).coerceIn(0f, 1f))
                     micLevelText.text = getString(R.string.mic_level, db.roundToInt(), (20 * log10(s.micGain)).roundToInt())
                 }
             }
@@ -144,8 +167,12 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         AssistantState.uiVisible = true
-        findViewById<Button>(R.id.backgroundPermission).visibility =
-            if (AndroidSettings.canDrawOverlays(this)) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.backgroundPermission).isVisible = !AndroidSettings.canDrawOverlays(this)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(CHOSEN_LANGUAGE, chosenLanguage())
+        super.onSaveInstanceState(outState)
     }
 
     override fun onStop() {
@@ -153,25 +180,56 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
     }
 
-    private fun statusText(s: AssistantState.State): String {
-        val main = when (s.phase) {
-            Phase.STOPPED -> getString(R.string.status_stopped)
-            Phase.LOADING -> getString(R.string.status_loading)
-            Phase.WAITING_FOR_WAKE_WORD -> getString(R.string.status_waiting_phrase, settings.language.wakePhrases.first())
-            Phase.IDLE -> getString(R.string.status_idle)
-            Phase.LISTENING -> getString(R.string.status_listening)
-            Phase.PAUSED -> getString(R.string.status_paused)
-            Phase.ERROR -> getString(R.string.status_error)
+    private fun statusText(s: AssistantState.State): String = when (s.phase) {
+        Phase.STOPPED -> getString(R.string.status_stopped)
+        Phase.LOADING -> getString(R.string.status_loading)
+        Phase.WAITING_FOR_WAKE_WORD -> getString(R.string.status_waiting_phrase, settings.language.wakePhrases.first())
+        Phase.IDLE -> getString(R.string.status_idle)
+        Phase.LISTENING -> getString(R.string.status_listening)
+        Phase.PAUSED -> getString(R.string.status_paused)
+        Phase.ERROR -> getString(R.string.status_error)
+    }
+
+    private fun problemText(s: AssistantState.State): String = when (s.problem) {
+        Problem.NO_MIC_PERMISSION -> getString(R.string.problem_mic_permission)
+        Problem.MODEL_MISSING -> getString(R.string.problem_model_missing, settings.language.id)
+        Problem.MIC_BUSY -> getString(R.string.problem_mic_busy)
+        Problem.UNEXPECTED -> getString(R.string.problem_unexpected)
+        null -> ""
+    }
+
+    /** The looks to choose from, drawn at once: the screen starts again in the new one. No section when there is only one. */
+    private fun showLooks() {
+        val group = findViewById<RadioGroup>(R.id.look)
+        findViewById<View>(R.id.lookSection).isVisible = Looks.all.size > 1
+        val used = Looks.byId(settings.look).id
+        Looks.all.forEach { look -> group.addChip(look.id, getString(look.label)) }
+        group.check(group.findViewWithTag<View>(used).id)
+        group.setOnCheckedChangeListener { _, checked ->
+            val look = group.findViewById<View>(checked)?.tag as? String
+            if (look != null && look != used) {
+                settings.look = look
+                recreate()
+            }
         }
-        val problem = when (s.problem) {
-            Problem.NO_MIC_PERMISSION -> getString(R.string.problem_mic_permission)
-            Problem.MODEL_MISSING -> getString(R.string.problem_model_missing, settings.language.id)
-            Problem.MIC_BUSY -> getString(R.string.problem_mic_busy)
-            Problem.UNEXPECTED -> getString(R.string.problem_unexpected)
-            null -> null
-        }
-        val voice = if (s.voiceMissing) getString(R.string.problem_no_voice) else null
-        return listOfNotNull(main, problem, voice).joinToString("\n")
+    }
+
+    private fun RadioGroup.addChip(tag: String, label: String) {
+        val chip = layoutInflater.inflate(R.layout.chip, this, false) as Chip
+        chip.id = View.generateViewId()
+        chip.tag = tag
+        chip.text = label
+        // Made again on each start: which one is on comes from the settings, not from Android's saved state.
+        chip.isSaveEnabled = false
+        addView(chip)
+    }
+
+    private fun chosenLanguage(): String? = languageGroup.findViewById<View>(languageGroup.checkedRadioButtonId)?.tag as? String
+
+    /** The unit's status bar takes a tenth of its screen; a swipe from the top brings it back. */
+    private fun hideStatusBar() = WindowCompat.getInsetsController(window, window.decorView).run {
+        systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        hide(WindowInsetsCompat.Type.statusBars())
     }
 
     /** Some head-unit ROMs strip this settings screen; fall back to the app's details page. */
@@ -201,6 +259,7 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val TAG = "MainActivity"
+        const val CHOSEN_LANGUAGE = "chosen_language"
 
         /** The level bar's left end, in dBFS (the bar spans MIN_DB..0). */
         const val MIN_DB = -60f

@@ -33,6 +33,8 @@ with `sdk.dir`.
 | `.../lang/LanguagesTest.kt` | Unique BCP 47 ids, lookup, every reply written in every language, frequencies read in the language ("89,1" / "89.1", also while tuning), folded alias keys, wake words listed in `scripts/models.txt` | JVM | 6 |
 | `.../stt/AutoGainTest.kt` | Gain up to the ceiling, no clipping, slow rise, never below 1, dBFS | JVM | 7 |
 | `.../stt/CaptureStoreTest.kt` | WAV header and samples, notes file, keeps the newest, clear | JVM | 2 |
+| `.../ui/LooksTest.kt` | Read from the resources: every look fills in every role, texts at 4.5:1 and controls at 3:1, nothing of the Toyota look in `src/main` | JVM | 3 |
+| `.../ui/LampTest.kt` | The lamp of each state: green only while Vox can hear | JVM | 2 |
 | `scripts/test-scripts.sh` | `check-subjects.sh`, `ci-changes.sh`, `release-plan.sh` (temp git repo), `check-vocab.py` (synthetic FST), `listen-bench.py` (pack phrases, argument and WAV checks; no Vosk needed) | bash | 35 |
 
 ### Design
@@ -181,3 +183,7 @@ What the JVM can't check. Before a release, on the UIS7862 unit:
       listening after the unit has been off for a while.
 - [ ] After ignition off/on, the service is running again.
 - [ ] Same in English with the language switched.
+- [ ] The screen, day and night: everything read at arm's length, in the sun
+      too; the wave moves with the voice while it listens and stops after;
+      both looks drawn at once when chosen ([DESIGN.md](../DESIGN.md)).
+- [ ] The addresses can be typed with the unit's keyboard open.

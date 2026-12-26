@@ -32,6 +32,11 @@ run on the head unit.
 - **A language is a pack:** `LanguagePack` + `scripts/models.txt` line +
   strings. Wake words must exist in the model's vocabulary
   (`scripts/fetch-models.sh` checks; `LanguagesTest` cross-checks).
+- **Screens use theme roles** (`voxSurface`, `voxTextMuted`…, styles in
+  `res/values/styles.xml`), never a colour or a font: Retrobrax Tabula, always
+  night, two looks ([docs/DESIGN.md](docs/DESIGN.md)). Colours come from
+  `../retrobrax-site/public/brand/tabula.tokens.json`; the handoff's tables are
+  older. The Toyota look stays in `src/debug`, never in a release.
 - **Every app we look for is declared under `<queries>`** in the manifest
   (Android 11+ hides undeclared apps; it fails silently).
 - Pinned toolchain (AGP 8.13.0, Kotlin 2.3.21, Kover 0.9.9, Gradle 8.14.3
