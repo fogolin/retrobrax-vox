@@ -132,4 +132,5 @@ English, with room for more languages and for optional online features later.
   records the driver and times speech recognizers on the unit, as Retrobrax
   Viso did for its models. Eleven recognizers compared on a PC first
   ([TESTING.md](operations/TESTING.md#recognizers-compared)); three go to the
-  unit with Vosk.
+  unit with Vosk. Sent to the unit the same day; sending no longer
+  leaves Vox Bench over the app on the screen.

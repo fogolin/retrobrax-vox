@@ -105,9 +105,14 @@ here() { if [[ "$adb" == *.exe ]]; then wslpath -w "$1"; else echo "$1"; fi; }
 case "$step" in
   send)
     [[ -f "$apk" && -d "$ready" ]] || stop "scripts/bench.sh fetch first"
-    run install -r "$(here "$apk")"
-    # Opened once, so that Android makes its folder with the right owner.
-    run shell "am start -W -n $app/.BenchActivity >/dev/null; mkdir -p $there/models $there/clips"
+    if [[ "$(run shell "p=\$(pm path $app); sha256sum \${p#package:}" | cut -d' ' -f1)" == "$(sha256sum < "$apk" | cut -d' ' -f1)" ]]; then
+      echo "Vox Bench: already there"
+    else
+      run install -r "$(here "$apk")"
+    fi
+    # Android makes the app's folder, with the right owner, when the app first opens. Only then does it
+    # open, and it closes again: someone may be driving with another app on the screen.
+    run shell "[ -d $there ] || { am start -W -n $app/.BenchActivity >/dev/null; am force-stop $app; }; mkdir -p $there/models $there/clips"
     for dir in "$ready"/*/; do
       name=$(basename "$dir")
       if [[ "$(run shell "[ -f $there/models/$name/model.json ] && echo yes" || true)" == yes ]]; then echo "$name: already there"; continue; fi

@@ -172,6 +172,12 @@ scripts/bench.sh send <unit-ip>    # the app, the models, the synthetic clips; o
 scripts/bench.sh open <unit-ip>    # closes Vox (it holds the microphone), opens Vox Bench
 ```
 
+Sending took 16 minutes over a phone's hotspot (2026-12-26). Start
+it parked: the first install opens Vox Bench for a moment. The rest leaves the
+screen alone and can go on while someone drives. Run it again if the connection
+drops: models already there are skipped. Then the laptop isn't needed until
+`pull`: Vox Bench opens from the launcher too (stop Vox first).
+
 1. **Pessoa 1** is whoever speaks; tap it for another person.
 2. Engine off: **Gravar, motor desligado**. Read each phrase when it turns
    green; 20 phrases, about 2 minutes. **Do it twice**: a second reading is
