@@ -24,10 +24,10 @@ with `sdk.dir`.
 
 | Where | What | Runs in | Count (2026-12-02) |
 | --- | --- | --- | --- |
-| `app/src/test/.../nlu/CommandParserTest.kt` | Every command in pt-BR and en-US, fillers ("por favor", "please"), wake phrase said with the command, accents kept in slots, numbers and max/min, one language at run time, unknown and empty input, transcripts as the small pt model writes them ("abril google maps", "toca no suporte"), radio ("rádio 89.1", "liga o rádio" is not a call), the app named in "toca … no spotify" | JVM | 13 |
+| `app/src/test/.../nlu/CommandParserTest.kt` | Every command in pt-BR, en-US and es-419 (Spanish on its own parser), fillers ("por favor", "please"), wake phrase said with the command, accents kept in slots, numbers and max/min, one language at run time, unknown and empty input, transcripts as the small pt model writes them ("abril google maps", "toca no suporte"), radio ("rádio 89.1", "liga o rádio" is not a call), the app named in "toca … no spotify" | JVM | 18 |
 | `.../nlu/MusicMatcherTest.kt` | A song by title, artist, or both; the studio take before the live one; any song for an artist; misheard and split words ("metálica", "cold play"); nothing for half a name; rows without tags read from the file name; what is said back | JVM | 7 |
 | `.../nlu/AppMatcherTest.kt` | Exact, alias ("configurações" → Settings), word subset ("google maps" → Maps), misheard ("uaze", "spotfy", "youtube mouse"), names the pt model can't write ("quase" → Waze, "suporte" → Spotify), the QF unit's camera labels ("câmera de ré" → AUX, "câmera 360" → 360 Panorama), no match | JVM | 5 |
-| `.../nlu/NumberWordsTest.kt` | pt and en number words, "por cento"/"percent", digits, clamping, one decimal ("oitenta e nove ponto um") | JVM | 4 |
+| `.../nlu/NumberWordsTest.kt` | pt, en and es number words ("veinticinco" is one word), "por cento"/"percent"/"por ciento", digits, clamping, one decimal ("oitenta e nove ponto um") | JVM | 5 |
 | `.../nlu/TextNormalizerTest.kt` | Cleaning, folding, clean/folded alignment | JVM | 3 |
 | `.../nlu/WakeWordTest.kt` | Grammar JSON per language, detection ("vox" alone is not), Vosk result JSON with and without alternatives | JVM | 5 |
 | `.../nlu/AssistantTest.kt` | One turn; the first understood guess wins; fallback only for non-empty unknown text, with the best guess | JVM | 5 |
@@ -271,7 +271,8 @@ What the JVM can't check. Before a release, on the UIS7862 unit:
 - [ ] With Retrobrax Vox chosen as the default voice app, it is still
       listening after the unit has been off for a while.
 - [ ] After ignition off/on, the service is running again.
-- [ ] Same in English with the language switched.
+- [ ] Same in English, then in Spanish ("oye vox"), with the language
+      switched.
 - [ ] The screen, day and night: everything read at arm's length, in the sun
       too; the wave moves with the voice while it listens and stops after;
       both looks drawn at once when chosen ([DESIGN.md](../DESIGN.md)).

@@ -28,7 +28,7 @@ Adopted 2026-12-02 from the Bits repos (`bits-mslists-mcp`,
 - **Publishing is a deliberate version bump**, never a side effect of a merge
   ([operations/RELEASE.md](operations/RELEASE.md)).
 - **Language:** code, comments, docs, commits and issues in English; what the
-  driver hears or reads at run time in the active language (pt-BR, en-US).
+  driver hears or reads at run time in the active language (pt-BR, en-US, es-419).
 
 ## Index
 
